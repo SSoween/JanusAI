@@ -1,4 +1,4 @@
-k# 🧠 JanusAI — Serveur IA bi-GPU sur matériel de 2016
+🧠 JanusAI — Serveur IA bi-GPU sur matériel de 2016
 
 > Un serveur IA local, offline, multi-modes, qui fait tourner un modèle **27B à 128K de contexte** sur **2 × GTX 1070**.
 
