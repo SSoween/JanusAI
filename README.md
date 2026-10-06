@@ -85,7 +85,7 @@ rag	Qwen 2.5 7B	nomic-embed	16K	RAG + Kiwix
 dev-single	—	Bonsai 27B	16K	Dev rapide
 dev-split	Bonsai ½	Bonsai ½	16K	Dev qualité max
 dev-long	Bonsai ½	Bonsai ½	128K	Dev très long contexte
-mixed	Qwen 2.5	Bonsai 27B	4K + 4K	Les deux
+mixed	Qwen 2.5	Bonsai 27B	16K + 16K	Les deux
 
 Basculer :
 bash

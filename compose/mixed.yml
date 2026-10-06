@@ -23,13 +23,18 @@ services:
       - "--port"
       - "8080"
       - "--ctx-size"
-      - "4096"
+      - "16384"
       - "--n-gpu-layers"
       - "99"
+      - "--flash-attn"
+      - "on"
+      - "--cache-type-k"
+      - "q8_0"
+      - "--cache-type-v"
+      - "q8_0"
       - "--alias"
       - "qwen2.5"
       - "--jinja"
-
   bonsai-server:
     image: bonsai-server:local
     container_name: bonsai-server
@@ -39,7 +44,7 @@ services:
       - "127.0.0.1:8083:8083"
     volumes:
       - /mnt/ai_data/models:/models:ro
-      - /home/USER/ai-server/llama.cpp/build/bin:/app:ro
+      - /home/soween/ai-server/llama.cpp/build/bin:/app:ro
     environment:
       - NVIDIA_VISIBLE_DEVICES=1
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility
@@ -56,12 +61,17 @@ services:
       - "--port"
       - "8083"
       - "--ctx-size"
-      - "4096"
+      - "16384"
       - "--n-gpu-layers"
       - "99"
+      - "--flash-attn"
+      - "on"
+      - "--cache-type-k"
+      - "q8_0"
+      - "--cache-type-v"
+      - "q8_0"
       - "--alias"
       - "bonsai"
-
   embeddings-server:
     image: ghcr.io/ggml-org/llama.cpp:server-cuda
     container_name: embeddings-server
