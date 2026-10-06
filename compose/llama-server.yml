@@ -1,0 +1,42 @@
+name: ai-server
+
+services:
+  llama-server:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
+    container_name: llama-server
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - /mnt/ai_data/models:/models:ro
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - NVIDIA_VISIBLE_DEVICES=0
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - ai-net
+    command:
+      - "-m"
+      - "/models/qwen2.5-7b-instruct.Q4_K_M.gguf"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8080"
+      - "--ctx-size"
+      - "16384"
+      - "--n-gpu-layers"
+      - "99"
+      - "--alias"
+      - "qwen2.5"
+      - "--jinja"
+
+networks:
+  ai-net:
+    external: true

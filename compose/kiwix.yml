@@ -1,0 +1,19 @@
+name: ai-server
+
+services:
+  kiwix-serve:
+    image: ghcr.io/kiwix/kiwix-serve:latest
+    container_name: kiwix-serve
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:8080"
+    volumes:
+      - /mnt/ai_data/zim:/data:ro
+    networks:
+      - ai-net
+    command:
+      - "/data/survivorlibrary.com_en_all_2025-09.zim"
+
+networks:
+  ai-net:
+    external: true

@@ -1,0 +1,25 @@
+name: ai-server
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:8080"
+    volumes:
+      - /mnt/ai_data/open-webui:/app/backend/data
+    networks:
+      - ai-net
+    environment:
+      - OPENAI_API_BASE_URLS=http://llama-server:8080/v1;http://bonsai-server:8083/v1
+      - OPENAI_API_KEYS=sk-no-key-needed;sk-no-key-needed
+      - WEBUI_AUTH=False
+      - RAG_EMBEDDING_ENGINE=openai
+      - RAG_EMBEDDING_MODEL=nomic-embed-text
+      - RAG_OPENAI_API_BASE_URL=http://embeddings-server:8081/v1
+      - RAG_OPENAI_API_KEY=sk-no-key-needed
+
+networks:
+  ai-net:
+    external: true

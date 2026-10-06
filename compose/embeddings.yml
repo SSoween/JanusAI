@@ -1,0 +1,35 @@
+name: ai-server
+
+services:
+  embeddings-server:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
+    container_name: embeddings-server
+    restart: unless-stopped
+    runtime: nvidia
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - /mnt/ai_data/models:/models:ro
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=1
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    networks:
+      - ai-net
+    command:
+      - "-m"
+      - "/models/nomic-embed-text-v1.5.Q8_0.gguf"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8081"
+      - "--ctx-size"
+      - "2048"
+      - "--n-gpu-layers"
+      - "99"
+      - "--embeddings"
+      - "--alias"
+      - "nomic-embed-text"
+
+networks:
+  ai-net:
+    external: true

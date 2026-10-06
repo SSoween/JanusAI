@@ -1,0 +1,27 @@
+# Modèles et données lourdes
+*.gguf
+*.zim
+/mnt/
+
+# Backups et caches
+backups/
+*-bak/
+__pycache__/
+*.pyc
+
+# Environnements
+.env
+.venv/
+venv/
+
+# Éditeurs
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

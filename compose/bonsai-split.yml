@@ -1,0 +1,48 @@
+name: ai-server
+
+services:
+  bonsai-server:
+    image: bonsai-server:local
+    container_name: bonsai-server
+    restart: unless-stopped
+    runtime: nvidia
+    ports:
+      - "127.0.0.1:8083:8083"
+    volumes:
+      - /mnt/ai_data/models:/models:ro
+      - /home/USER/ai-server/llama.cpp/build/bin:/app:ro
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=0,1
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - LD_LIBRARY_PATH=/app
+    working_dir: /app
+    networks:
+      - ai-net
+    command:
+      - "/app/llama-server"
+      - "-m"
+      - "/models/Ternary-Bonsai-2-27B-PTQ1_0.gguf"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8083"
+      - "--ctx-size"
+      - "131072"
+      - "--n-gpu-layers"
+      - "99"
+      - "--split-mode"
+      - "layer"
+      - "--tensor-split"
+      - "1,1"
+      - "--flash-attn"
+      - "on"
+      - "--cache-type-k"
+      - "q4_0"
+      - "--cache-type-v"
+      - "q4_0"
+      - "--alias"
+      - "bonsai"
+
+networks:
+  ai-net:
+    external: true
