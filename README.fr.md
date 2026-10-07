@@ -31,6 +31,7 @@ Un serveur IA privé, local, sans cloud, qui propose **4 usages** (RAG documenta
 | **Chat généraliste** | Qwen 2.5 7B pour les questions quotidiennes |
 | **Bascule multi-modes** | Un script qui reconfigure les GPU selon l'usage, en 30 secondes |
 | **Accès distant** | Tailscale + HTTPS auto pour accéder depuis iPhone / Mac / autre PC |
+| **Outils agent** | Open Terminal (shell sandboxé) et GitHub MCP (repos, commits, PRs) pour un vrai agent autonome |
 
 ---
 
