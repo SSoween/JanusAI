@@ -1,0 +1,16 @@
+name: ai-server
+services:
+  mcp-github:
+    image: ghcr.io/github/github-mcp-server:latest
+    container_name: mcp-github
+    restart: unless-stopped
+    command: ["http", "--port", "8080"]
+    ports:
+      - "127.0.0.1:11002:8080"
+    environment:
+      - GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_TOKEN}
+    networks:
+      - ai-net
+networks:
+  ai-net:
+    external: true
