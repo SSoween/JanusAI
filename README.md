@@ -31,6 +31,7 @@ A private, local, cloud-free AI server that provides **4 use cases** (document R
 | **General chat** | Qwen 2.5 7B for everyday questions |
 | **Multi-mode switch** | A script that reconfigures GPUs per use case, in 30 seconds |
 | **Remote access** | Tailscale + auto HTTPS to reach it from iPhone / Mac / another PC |
+| **Agent tools** | Open Terminal (sandboxed shell) and GitHub MCP (repos, commits, PRs) for a true autonomous agent |
 
 ---
 
