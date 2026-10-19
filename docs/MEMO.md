@@ -232,3 +232,12 @@ Sinon : sudo mount -a
     Bonsai utilise flash-attn + KV q8_0 en single (16K), KV q4_0 en long (128K).
 
     Le KV cache quantifié est ce qui permet d'atteindre 128K contexte sur 16 Go de VRAM.
+
+### Sur l'iPhone (Tailscale)
+Si erreur "server can't be found" dans Safari :
+1. Ouvrir l'app Tailscale
+2. Déconnecter le VPN (toggle OFF)
+3. Reconnecter le VPN (toggle ON)
+4. Réessayer l'URL
+
+Cause : cache DNS de Tailscale iOS qui ne se met pas à jour.
