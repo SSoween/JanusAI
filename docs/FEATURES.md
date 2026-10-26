@@ -497,24 +497,38 @@ Un serveur IA privé, local, multi-usage qui permet de :
     Le tout sans envoyer une seule donnée vers un service cloud
 
 ---
+---
+
 ## 🎯 FONCTION 9 — OUTILS INTÉGRÉS (Open Terminal + GitHub MCP)
+
 ### Ce que c'est
 Deux serveurs d'outils qui transforment l'IA en agent autonome capable d'agir dans le monde réel.
+
 ### Open Terminal
 Sandbox Docker isolé avec shell complet. Le modèle peut y exécuter du code, manipuler des fichiers, installer des packages, lancer des serveurs.
+
 ### GitHub MCP
 Serveur MCP exposant les opérations GitHub : lister les dépôts, créer des fichiers, commiter, ouvrir des PRs.
+
 ### Ce qu'on peut faire
 - **Coder et exécuter** dans une sandbox isolée
 - **Déboguer** en lisant les vraies erreurs
 - **Créer et modifier** des fichiers dans un dépôt GitHub
-- **Committer et pusher** en langage naturel
+- **Commiter et pusher** en langage naturel
 - **Lister branches, commits, PRs, issues**
 - **Combiner** les deux : cloner un dépôt, l'analyser, proposer des changements, ouvrir une PR
+
 ### Prérequis
 - Modèle avec tool calling : Bonsai (Native) ou Qwen (Default)
 - Contexte minimum : 16K pour Open Terminal seul, **128K pour GitHub MCP** (les définitions d'outils pèsent ~20K tokens)
+
 ### Mode recommandé
 - `dev-single` : Open Terminal seul
 - `dev-split` : Open Terminal + GitHub MCP (16K)
 - `dev-long` : Open Terminal + GitHub MCP (128K) — recommandé
+
+### Ajout d'autres tools
+Pour ajouter un nouveau serveur MCP (Notion, Linear, etc.) :
+1. Déployer le conteneur du serveur MCP sur le réseau `ai-net`.
+2. Aller dans **Admin Settings → Integrations → External Tool Servers**.
+3. Ajouter l'URL du serveur et configurer l'authentification.
