@@ -241,3 +241,25 @@ Si erreur "server can't be found" dans Safari :
 4. Réessayer l'URL
 
 Cause : cache DNS de Tailscale iOS qui ne se met pas à jour.
+
+---
+
+## 🧠 MISE À JOUR MATÉRIEL & TOOLS
+
+### RAM
+- **128 Go** (64 Go d'origine + 64 Go ajoutés en Octobre 2026).
+- L'inférence actuelle tient en VRAM, la RAM sert de marge pour les tests futurs (MoE, offload CPU).
+
+### Outils Agent (MCP)
+Deux serveurs d'outils sont maintenant disponibles. Ils nécessitent le mode `dev-long` (128K) ou `dev-single` (16K) et l'activation via l'icône 🔧 dans le chat.
+- **Open Terminal** (`http://open-terminal:8000`) : Sandbox bash isolé. Permet d'exécuter du code et manipuler des fichiers.
+- **GitHub MCP** (`http://mcp-github:8080/mcp`) : Connecteur GitHub. Permet de lire/écrire des fichiers, commiter et push.
+
+*Si un tool n'apparaît pas sur un autre appareil (Mac/iOS), faire un `Cmd+Shift+R` pour vider le cache.*
+
+### Dépannage iOS (Tailscale)
+Si Safari affiche "server can't be found" alors que le Mac fonctionne :
+1. Ouvrir l'app Tailscale sur iOS.
+2. Déconnecter le VPN (toggle OFF).
+3. Reconnecter le VPN (toggle ON).
+*Cause : Cache DNS de Tailscale iOS qui ne se met pas à jour.*
