@@ -58,7 +58,6 @@ Un serveur IA privé, local, sans cloud, qui propose **4 usages** (RAG documenta
 
 ### Installation en 6 étapes
 
-```bash
 # 1. Cloner le dépôt
 git clone https://github.com/TON_USER/JanusAI.git
 cd JanusAI
@@ -82,16 +81,17 @@ bash scripts/setup/download-models.sh
 Ouvre ensuite http://127.0.0.1:3000.
 
 📖 Guide détaillé : docs/SETUP.md
-🎛️ Les modes
-Mode	GPU 0	GPU 1	Contexte	Usage
-rag	Qwen 2.5 7B	nomic-embed	16K	RAG + Kiwix
-dev-single	—	Bonsai 27B	16K	Dev rapide
-dev-split	Bonsai ½	Bonsai ½	16K	Dev qualité max
-dev-long	Bonsai ½	Bonsai ½	128K	Dev très long contexte
-mixed	Qwen 2.5	Bonsai 27B	16K + 16K	Les deux
+
+| Mode | GPU 0 | GPU 1 | Contexte | Usage |
+|---|---|---|---|---|
+| `rag` | Qwen 2.5 7B | nomic-embed | 16K | RAG + Kiwix |
+| `dev-single` | — | Bonsai 27B | 16K | Dev rapide |
+| `dev-split` | Bonsai ½ | Bonsai ½ | 16K | Dev qualité max |
+| `dev-long` | Bonsai ½ | Bonsai ½ | 128K | Dev très long contexte |
+| `dev-vision` | — | MiniCPM 35B | 16K | Vision + Vitesse |
+| `mixed` | Qwen 2.5 | Bonsai 27B | 16K + 16K | Les deux |
 
 Basculer :
-bash
 
 ~/ai-server/scripts/switch_mode.sh <mode>
 
