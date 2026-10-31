@@ -532,3 +532,20 @@ Pour ajouter un nouveau serveur MCP (Notion, Linear, etc.) :
 1. Déployer le conteneur du serveur MCP sur le réseau `ai-net`.
 2. Aller dans **Admin Settings → Integrations → External Tool Servers**.
 3. Ajouter l'URL du serveur et configurer l'authentification.
+
+---
+
+## 🎯 FONCTION 10 — VISION & VITESSE (MiniCPM-V 4.7 35B)
+
+### Ce que c'est
+Un modèle multimodal (MoE) de 35B paramètres (seulement 3B actifs), optimisé pour la vitesse et l'analyse d'images. Il tourne en parallèle sur le GPU 1 grâce à la technique `--n-cpu-moe`.
+
+### Ce qu'on peut faire
+- **Analyser des images** (captures d'écran, photos, schémas) via le bouton `+` d'Open WebUI.
+- **Extraire du texte** (OCR) depuis des documents scannés ou des photos.
+- **Générer du code très rapidement** (presque 2x plus vite que Bonsai, ~28 tok/s).
+
+### Comment l'utiliser
+Lancer le mode :
+```bash
+~/ai-server/scripts/switch_mode.sh dev-vision
