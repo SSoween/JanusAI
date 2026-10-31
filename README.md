@@ -92,6 +92,7 @@ Then open `http://127.0.0.1:3000`.
 | `dev-single` | — | Bonsai 27B | 16K | Fast dev |
 | `dev-split` | Bonsai ½ | Bonsai ½ | 16K | Best quality dev |
 | `dev-long` | Bonsai ½ | Bonsai ½ | **128K** | Very long context dev |
+| `dev-vision` | — | MiniCPM 35B | 16K | Vision + Speed |
 | `mixed` | Qwen 2.5 | Bonsai 27B | 16K + 16K | Both at once |
 
 Switch:
