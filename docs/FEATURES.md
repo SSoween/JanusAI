@@ -549,3 +549,75 @@ Un modèle multimodal (MoE) de 35B paramètres (seulement 3B actifs), optimisé 
 Lancer le mode :
 ```bash
 ~/ai-server/scripts/switch_mode.sh dev-vision
+
+Ensuite, dans Open WebUI, sélectionner le modèle minicpm-vision. Utiliser le bouton + (Upload Files ou Capture) pour envoyer une image.
+Caractéristiques
+
+    VRAM : ~3,3 Go (très économe)
+
+    Vitesse : ~28 tokens/s
+
+    Contexte : 16K
+
+
+---
+
+### 3. Mise à jour du dépôt GitHub (JanusAI)
+
+Pour le dépôt GitHub, le plus simple est d'utiliser l'interface web, car elle gère parfaitement le Markdown.
+
+#### A. Ajouter `compose/minicpm.yml`
+1. Va sur ton dépôt GitHub : `JanusAI` → dossier `compose`.
+2. Clique sur **Add file** → **Create new file**.
+3. Nomme-le `minicpm.yml`.
+4. Colle ce contenu :
+
+```yaml
+name: ai-server
+
+services:
+  minicpm-server:
+    image: bonsai-server:local
+    container_name: minicpm-server
+    restart: unless-stopped
+    runtime: nvidia
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - /mnt/ai_data/models:/models:ro
+      - /home/soween/ai-server/llama-minicpm-build/build/bin:/app:ro
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=1
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - LD_LIBRARY_PATH=/app
+    working_dir: /app
+    networks:
+      - ai-net
+    command:
+      - "/app/llama-server"
+      - "-m"
+      - "/models/MiniCPM-V-4_7-35B-A3B-Q4_K_M.gguf"
+      - "--mmproj"
+      - "/models/mmproj-MiniCPM-V-4.7-35B-A3B-F16.gguf"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8090"
+      - "--ctx-size"
+      - "16384"
+      - "--n-gpu-layers"
+      - "99"
+      - "--n-cpu-moe"
+      - "41"
+      - "--flash-attn"
+      - "on"
+      - "--cache-type-k"
+      - "q4_0"
+      - "--cache-type-v"
+      - "q4_0"
+      - "--alias"
+      - "minicpm-vision"
+
+networks:
+  ai-net:
+    external: true
