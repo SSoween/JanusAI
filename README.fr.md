@@ -38,7 +38,7 @@ Un serveur IA privé, local, sans cloud, qui propose **4 usages** (RAG documenta
 ## 🖥️ Matériel testé
 
 - **CPU** : Intel Xeon E5-1650 v3 (6 cœurs / 12 threads)
-- **RAM** : 64 Go
+- **RAM** : 128 Go
 - **GPU** : 2 × NVIDIA GTX 1070 (8 Go chacune, 16 Go total)
 - **Stockage** : 2 × SSD 512 Go (OS + données IA séparées)
 - **OS** : Linux Mint 22.3 (base Ubuntu 24.04)
