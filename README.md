@@ -38,7 +38,7 @@ A private, local, cloud-free AI server that provides **4 use cases** (document R
 ## 🖥️ Tested hardware
 
 - **CPU**: Intel Xeon E5-1650 v3 (6 cores / 12 threads)
-- **RAM**: 64 GB
+- **RAM**: 128 GB
 - **GPU**: 2 × NVIDIA GTX 1070 (8 GB each, 16 GB total)
 - **Storage**: 2 × 512 GB SSD (OS + AI data separated)
 - **OS**: Linux Mint 22.3 (Ubuntu 24.04 base)
