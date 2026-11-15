@@ -28,7 +28,7 @@ Un serveur IA privé, local, sans cloud, qui propose **4 usages** (RAG documenta
 | **RAG documentaire** | Upload tes PDFs/TXT/MDs, pose des questions dessus, l'IA répond en citant ses sources |
 | **Bibliothèque hors-ligne** | Kiwix sert une archive ZIM (Wikipédia, Survivor Library, Stack Overflow…) |
 | **Dev assisté** | Ternary Bonsai 27B (quantifié en 1,75 bit/poids) pour générer, expliquer, refactoriser du code |
-| **Chat généraliste** | Qwen 2.5 7B pour les questions quotidiennes |
+| **Chat généraliste** | Qwen 3.5 9B pour les questions quotidiennes |
 | **Bascule multi-modes** | Un script qui reconfigure les GPU selon l'usage, en 30 secondes |
 | **Accès distant** | Tailscale + HTTPS auto pour accéder depuis iPhone / Mac / autre PC |
 | **Outils agent** | Open Terminal (shell sandboxé) et GitHub MCP (repos, commits, PRs) pour un vrai agent autonome |
@@ -88,14 +88,14 @@ Ouvre ensuite http://127.0.0.1:3000.
 
 | Mode | GPU 0 | GPU 1 | Contexte | Usage |
 |---|---|---|---|---|
-| `rag` | Qwen 2.5 7B | nomic-embed | 16K | RAG + Kiwix |
+| `rag` | Qwen 3.5 9B | nomic-embed | 16K | RAG + Kiwix |
 | `dev-single` | — | Bonsai 27B | 16K | Dev rapide |
 | `dev-split` | Bonsai ½ | Bonsai ½ | 16K | Dev qualité max |
 | `dev-long` | Bonsai ½ | Bonsai ½ | 128K | Dev très long contexte |
 | `dev-vision` | — | MiniCPM 35B | 256K | Vision + Vitesse |
 | `dev-strata` | Qwen3.8 (125B) | Qwen3.8 (125B) | 128K | Dev expert (MoE) |
 | `dev-sante` | — | Ling-3.0 124B | 16K | Assistant médical |
-| `mixed` | Qwen 2.5 | Bonsai 27B | 16K + 16K | Les deux |
+| `mixed` | Qwen 3.5 | Bonsai 27B | 16K + 16K | Les deux |
 
 Basculer :
 
@@ -111,7 +111,7 @@ text
            │                              │
     ┌──────▼──────┐              ┌────────▼────────┐
     │ GPU 0       │              │ GPU 1           │
-    │ Qwen 2.5 7B │              │ Bonsai 27B      │
+    │ Qwen 3.5 9B │              │ Bonsai 27B      │
     │             │              │ nomic-embed     │
     └─────────────┘              └─────────────────┘
            │                              │
