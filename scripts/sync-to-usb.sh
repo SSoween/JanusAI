@@ -1,16 +1,16 @@
 #!/bin/bash
 #
-# sync-to-usb.sh — Copie les sauvegardes vers le SSD externe BACKUP_DEVICE
+# sync-to-usb.sh — Copie les sauvegardes vers le SSD externe IALOCALESAV
 # Usage : ./sync-to-usb.sh
 #
 
 set -e
 
-USB_MOUNT="/media/$USER/BACKUP_DEVICE"
+USB_MOUNT="/media/$USER/IALOCALESAV"
 BACKUP_DIR="$HOME/ai-server/backups"
 
 if [ ! -d "$USB_MOUNT" ]; then
-    echo "❌ Le SSD 'BACKUP_DEVICE' n'est pas monté."
+    echo "❌ Le SSD 'IALOCALESAV' n'est pas monté."
     echo "   Branche-le et vérifie avec : lsblk"
     echo "   Point de montage attendu : $USB_MOUNT"
     exit 1

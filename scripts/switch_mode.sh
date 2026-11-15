@@ -25,6 +25,10 @@ stop_all() {
     docker rm -f embeddings-server 2>/dev/null || true
     docker stop bonsai-server 2>/dev/null || true
     docker rm -f bonsai-server 2>/dev/null || true
+    # --- NOUVEAU : Ajouter MiniCPM ---
+    docker stop minicpm-server 2>/dev/null || true
+    docker rm -f minicpm-server 2>/dev/null || true
+    # ---------------------------------
     sleep 2
 }
 
@@ -34,7 +38,7 @@ wait_ready() {
     local tries=0
     echo -n "→ Attente de $name (port $port)"
     until curl -s "http://127.0.0.1:$port/health" >/dev/null 2>&1 || \
-          curl -s "http://127.0.0.1:$port/v1/models" >/dev/null 2>&1; do
+          curl -s "http://${HOST_IP:-127.0.0.1}:$port/v1/models" >/dev/null 2>&1; do
         sleep 3
         tries=$((tries + 1))
         if [ $tries -gt 30 ]; then
@@ -108,6 +112,28 @@ case "$1" in
         echo "✔ Mode DEV-LONG actif. Bonsai sur GPU 0+1, contexte 128K."
         ;;
 
+    dev-vision)
+        echo "=== Mode DEV-VISION (MiniCPM 35B, ctx 16K) ==="
+        stop_all
+        sleep 5
+        docker compose -f "$COMPOSE_DIR/minicpm.yml" up -d
+        wait_ready 8090 "MiniCPM Vision" 3000
+        show_vram
+        echo ""
+        echo "✔ Mode DEV-VISION actif. MiniCPM (Vision + Vitesse) sur GPU 1."
+        ;;
+
+    dev-strata)
+        echo "=== Mode DEV-STRATA (Qwen3.8-Coder 125B, ctx 128K) ==="
+        stop_all
+        sleep 5
+        docker compose -f "$COMPOSE_DIR/strata.yml" up -d
+        wait_ready 8092 "Strata" 9000
+        show_vram
+        echo ""
+        echo "✔ Mode DEV-STRATA actif. Qwen3.8-Coder (125B) avec MTP."
+        ;;
+
     status)
         echo "=== État actuel ==="
         docker ps --filter "name=llama-server" --filter "name=embeddings-server" --filter "name=bonsai-server" \
@@ -116,7 +142,7 @@ case "$1" in
         ;;
 
     *)
-        echo "Usage : $0 {rag|dev-single|dev-split|dev-long|mixed|status}"
+        echo "Usage : $0 {rag|dev-single|dev-split|dev-long|dev-vision|dev-strata|mixed|status}"
         exit 1
         ;;
 esac
