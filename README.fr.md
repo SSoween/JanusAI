@@ -37,10 +37,14 @@ Un serveur IA privé, local, sans cloud, qui propose **4 usages** (RAG documenta
 
 ## 🖥️ Matériel testé
 
+### Matériel
 - **CPU** : Intel Xeon E5-1650 v3 (6 cœurs / 12 threads)
 - **RAM** : 128 Go
 - **GPU** : 2 × NVIDIA GTX 1070 (8 Go chacune, 16 Go total)
-- **Stockage** : 2 × SSD 512 Go (OS + données IA séparées)
+- **Stockage** : 
+  - SSD 1 (512 Go) : OS + binaires
+  - SSD 2 (512 Go) : Modèles IA + Bases vectorielles
+  - SSD 3 (512 Go) : Archives ZIM (Kiwix) + Modèles lourds (Strata, Santé)
 - **OS** : Linux Mint 22.3 (base Ubuntu 24.04)
 
 > Fonctionne probablement sur toute config avec 2 GPU ≥ 8 Go. Retours bienvenus.
@@ -88,7 +92,8 @@ Ouvre ensuite http://127.0.0.1:3000.
 | `dev-single` | — | Bonsai 27B | 16K | Dev rapide |
 | `dev-split` | Bonsai ½ | Bonsai ½ | 16K | Dev qualité max |
 | `dev-long` | Bonsai ½ | Bonsai ½ | 128K | Dev très long contexte |
-| `dev-vision` | — | MiniCPM 35B | 16K | Vision + Vitesse |
+| `dev-vision` | — | MiniCPM 35B | 256K | Vision + Vitesse |
+| `dev-strata` | Qwen3.8 (125B) | Qwen3.8 (125B) | 128K | Dev expert (MoE) |
 | `mixed` | Qwen 2.5 | Bonsai 27B | 16K + 16K | Les deux |
 
 Basculer :
