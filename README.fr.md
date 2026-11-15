@@ -94,6 +94,7 @@ Ouvre ensuite http://127.0.0.1:3000.
 | `dev-long` | Bonsai ½ | Bonsai ½ | 128K | Dev très long contexte |
 | `dev-vision` | — | MiniCPM 35B | 256K | Vision + Vitesse |
 | `dev-strata` | Qwen3.8 (125B) | Qwen3.8 (125B) | 128K | Dev expert (MoE) |
+| `dev-sante` | — | Ling-3.0 124B | 16K | Assistant médical |
 | `mixed` | Qwen 2.5 | Bonsai 27B | 16K + 16K | Les deux |
 
 Basculer :
