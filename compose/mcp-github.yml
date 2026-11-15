@@ -1,4 +1,5 @@
 name: ai-server
+
 services:
   mcp-github:
     image: ghcr.io/github/github-mcp-server:latest
@@ -11,6 +12,7 @@ services:
       - GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_TOKEN}
     networks:
       - ai-net
+
 networks:
   ai-net:
     external: true

@@ -10,7 +10,7 @@ services:
       - "127.0.0.1:8083:8083"
     volumes:
       - /mnt/ai_data/models:/models:ro
-      - /home/USER/ai-server/llama.cpp/build/bin:/app:ro
+      - /home/soween/ai-server/llama.cpp/build/bin:/app:ro
     environment:
       - NVIDIA_VISIBLE_DEVICES=1
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility

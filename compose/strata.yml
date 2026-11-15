@@ -1,0 +1,30 @@
+name: ai-server
+
+services:
+  strata:
+    image: ghcr.io/niko1221/strata:0.2.7-cuda12
+    container_name: strata-server
+    restart: unless-stopped
+    runtime: nvidia
+    ports:
+      - "127.0.0.1:8092:8080"
+    volumes:
+      - /mnt/ai_ext/models/strata:/models:ro
+      - strata-data:/data
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - MODEL_PATH=/models
+      - MODEL=IQ1_M
+      - API_KEY=janus-strata-key
+      - GPU=all
+      - CTX=131072
+    networks:
+      - ai-net
+
+networks:
+  ai-net:
+    external: true
+
+volumes:
+  strata-data:

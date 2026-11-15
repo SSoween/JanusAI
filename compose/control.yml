@@ -1,0 +1,17 @@
+name: ai-server
+
+services:
+  janus-control:
+    build: /home/soween/ai-server/control
+    container_name: janus-control
+    runtime: nvidia
+    restart: unless-stopped
+    network_mode: "host"    # <--- C'est la ligne magique
+    volumes:
+      - /home/soween/ai-server/control:/app
+      - /home/soween/ai-server/scripts:/scripts:ro
+      - /home/soween/ai-server/compose:/home/soween/ai-server/compose:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - HOME=/home/soween
+      - NVIDIA_VISIBLE_DEVICES=all

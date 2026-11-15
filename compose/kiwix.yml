@@ -8,7 +8,7 @@ services:
     ports:
       - "127.0.0.1:8082:8080"
     volumes:
-      - /mnt/ai_data/zim:/data:ro
+      - /mnt/ai_ext/zim:/data:ro
     networks:
       - ai-net
     command:
