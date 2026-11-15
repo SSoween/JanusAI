@@ -18,7 +18,10 @@ services:
       - MODEL=IQ1_M
       - API_KEY=janus-strata-key
       - GPU=all
-      - CTX=131072
+      # --- Paramètres pour 256K de contexte ---
+      - CTX=262144                # 256K tokens (maximum natif du modèle)
+      - KV_TYPE=q4_0              # Quantification du cache KV (économise la VRAM)
+      - KV_STREAMING=on           # Garde le cache KV en RAM, seules les parties lues vont en VRAM
     networks:
       - ai-net
 

@@ -1,0 +1,47 @@
+name: ai-server
+
+services:
+  sante-server:
+    image: bonsai-server:local
+    container_name: sante-server
+    restart: unless-stopped
+    runtime: nvidia
+    ports:
+      - "127.0.0.1:8095:8095"
+    volumes:
+      - /mnt/ai_ext/models/sante:/models:ro
+      - /home/soween/ai-server/llama-sante/build/bin:/app:ro
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - LD_LIBRARY_PATH=/app
+    working_dir: /app
+    networks:
+      - ai-net
+    command:
+      - "/app/llama-server"
+      - "-m"
+      - "/models/Ling-3.0-flash-Sante-AD-Q6_K-00001-of-00003.gguf"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8095"
+      - "--n-gpu-layers"
+      - "8"
+      - "--n-cpu-moe"
+      - "99"
+      - "--moe-cache-mib"
+      - "4096"
+      - "--moe-cache-cpu-share"
+      - "0.5"
+      - "--ctx-size"
+      - "16384"
+      - "--jinja"
+      - "--reasoning-format"
+      - "deepseek"
+      - "--alias"
+      - "sante"
+
+networks:
+  ai-net:
+    external: true
