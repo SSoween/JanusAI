@@ -621,3 +621,30 @@ services:
 networks:
   ai-net:
     external: true
+
+---
+
+## 🎯 FONCTION 11 — STRATA (Qwen3.8-Coder 125B)
+
+### Ce que c'est
+Un moteur d'inférence spécialisé pour les modèles MoE géants. Il permet de faire tourner Qwen3.8-Flash-Next (125B paramètres) sur du matériel grand public en streamant les experts depuis la RAM et le SSD.
+
+### Ce qu'on peut faire
+- **Coder avec une IA de niveau "expert"** (HumanEval+ > 93%).
+- Profiter d'un contexte natif de **128K tokens**.
+- Bénéficier du **Speculative Decoding (MTP)** natif pour une génération rapide.
+
+### Comment l'utiliser
+Lancer le mode : `~/ai-server/scripts/switch_mode.sh dev-strata`
+Le modèle est accessible sur le port `8092` (API OpenAI compatible).
+
+---
+
+## 🎯 FONCTION 12 — PANNEAU DE CONTRÔLE (Janus-Control)
+
+### Ce que c'est
+Une petite interface web (Flask) qui permet de basculer entre les modes de JanusAI d'un simple clic, sans passer par le terminal.
+
+### Comment l'utiliser
+Accessible via Tailscale à l'adresse : `https://<ton-tailnet>/control`
+Idéal pour changer de mode depuis un iPhone ou un autre ordinateur en déplacement.
