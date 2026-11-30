@@ -8,13 +8,15 @@ Matériel
 
     Lenovo ThinkStation P500 — Xeon E5-1650 v3 (6c/12t)
 
-    64 Go de RAM
+    128 Go de RAM (64 Go d'origine + 64 Go ajoutés)
 
     2 × NVIDIA GTX 1070 (8 Go chacune, 16 Go VRAM totale)
 
     SSD 1 (512 Go) : OS + binaires + Docker
 
-    SSD 2 (512 Go) : modèles, bases vectorielles, ZIM, données IA
+    SSD 2 (512 Go) : modèles, bases vectorielles, données IA
+
+    SSD 3 (512 Go) : archives ZIM (Kiwix) + modèles lourds (Strata, Santé)
 
 Systèmes
 
@@ -28,9 +30,12 @@ Systèmes
 
 Modèles IA
 Modèle	Taille	GPU	Rôle
-Qwen 2.5 7B Instruct	4,4 Go	GPU 0	Chat, RAG, Kiwix
+Qwen 3.5 9B	—	GPU 0	Chat, RAG, Kiwix
 Ternary Bonsai 27B	5,9 Go	GPU 1 (ou split)	Dev, code, raisonnement
 nomic-embed-text v1.5	140 Mo	GPU 1 (ou CPU)	Embeddings RAG
+MiniCPM-V 4.7 35B-A3B (Q4_K_M)	~20 Go (+ mmproj)	GPU 1 + offload CPU MoE	Vision, code rapide
+Qwen3.8-Coder 125B (Strata, IQ1_M)	SSD 3	GPU 0+1 + RAM	Dev expert (MoE)
+Ling-3.0 124B Santé (Q6_K, 3 fichiers)	SSD 3	GPU 1 + RAM	Assistant médical
 Services auxiliaires
 
     Kiwix : bibliothèque encyclopédique hors-ligne (ZIM 233 Go)
@@ -111,7 +116,7 @@ Exemples concrets
 
 Pipeline technique
 
-    ZIM monté en lecture seule depuis SSD 2
+    ZIM monté en lecture seule depuis SSD 3
 
     Kiwix serveur expose une API HTTP
 
@@ -181,7 +186,7 @@ Mode DEV-long (Bonsai réparti sur GPU 0+1, contexte 131072, KV q4_0)
 
     Qualité légèrement réduite sur les sessions > 50K tokens
 
-🎯 FONCTION 4 — CHAT GÉNÉRALISTE (Qwen 2.5 7B)
+🎯 FONCTION 4 — CHAT GÉNÉRALISTE (Qwen 3.5 9B)
 Ce que c'est
 
 Un assistant conversationnel polyvalent, rapide (30+ t/s), pour toutes les questions qui ne nécessitent pas de RAG ni de Kiwix.
@@ -211,13 +216,16 @@ Exemples concrets
 Ce que c'est
 
 Un script qui reconfigure le serveur pour chaque type d'usage, en 30 secondes.
-Les 5 modes
+Les 8 modes
 Mode	GPU 0	GPU 1	Idéal pour
-rag	Qwen 2.5	embeddings	RAG, Kiwix, docs
+rag	Qwen 3.5	embeddings	RAG, Kiwix, docs
 dev-single	—	Bonsai 27B	Dev rapide
 dev-split	Bonsai ½	Bonsai ½	Dev qualité max
 dev-long	Bonsai ½	Bonsai ½	Dev contexte 128K
-mixed	Qwen 2.5	Bonsai 27B	Les deux
+dev-vision	—	MiniCPM 35B	Vision + vitesse (256K)
+dev-strata	Qwen3.8 125B	Qwen3.8 125B	Dev expert (MoE, Strata)
+dev-sante	—	Ling-3.0 124B	Assistant médical
+mixed	Qwen 3.5	Bonsai 27B	Les deux
 Ce qu'on peut faire
 
     Basculer à la demande selon l'usage du moment
@@ -331,7 +339,7 @@ Installation iOS
 📋 RÉCAPITULATIF DES OPÉRATIONS DISPONIBLES
 Usage quotidien
 Action	Où	Comment
-Chatter avec Qwen	Open WebUI	Sélectionner qwen2.5
+Chatter avec Qwen	Open WebUI	Sélectionner le modèle Qwen
 Chatter avec Bonsai	Open WebUI	Sélectionner bonsai
 Faire du RAG	Open WebUI	Uploader + poser question
 Consulter Kiwix	Open WebUI	Activer tool + demander
@@ -380,7 +388,7 @@ Personnaliser un modèle	Workspace → Models
 
     Pas de fine-tuning des modèles (on utilise des modèles pré-entraînés)
 
-    Pas de traitement d'images (pas de VLM installé)
+    Vision limitée à MiniCPM-V (mode `dev-vision`), pas de modèle de vision dédié au RAG
 
     Pas de transcription audio (pas de Whisper)
 
@@ -390,7 +398,7 @@ Personnaliser un modèle	Workspace → Models
 
 Ces briques peuvent être ajoutées plus tard si besoin.
 📈 CAPACITÉS PAR MODÈLE
-Qwen 2.5 7B
+Qwen 3.5 9B
 
     Vitesse : ~30 t/s en génération
 
@@ -428,7 +436,6 @@ nomic-embed-text v1.5
 
     Ajouter Whisper pour la transcription audio
 
-    Ajouter un VLM (Qwen2-VL, LLaVA) pour analyser des images
 
     Ajouter Stable Diffusion pour la génération d'images
 
@@ -448,7 +455,12 @@ nomic-embed-text v1.5
 │ ├── bonsai-split.yml (Bonsai 2 GPU)
 │ ├── mixed.yml (les 3)
 │ ├── open-webui.yml (interface)
-│ └── kiwix.yml (bibliothèque)
+│ ├── kiwix.yml (bibliothèque)
+│ ├── minicpm.yml / test-minicpm.yml (vision)
+│ ├── strata.yml (Qwen3.8 125B)
+│ ├── sante.yml (Ling-3.0 124B)
+│ ├── open-terminal.yml / mcp-github.yml (outils)
+│ └── control.yml (panneau Janus-Control)
 ├── scripts/
 │ ├── switch_mode.sh # Bascule modes
 │ ├── reinit.sh # Réinit après reboot
@@ -466,12 +478,13 @@ nomic-embed-text v1.5
 │ └── build/bin/llama-server
 ├── bonsai-image/
 │ └── Dockerfile
-├── P500-MEMO.md
-└── P500-FONCTIONS.md
+├── control/ (Janus-Control : app.py + Dockerfile)
 
 /mnt/ai_data/
 ├── models/
-│ ├── qwen2.5-7b-instruct.Q4_K_M.gguf
+│ ├── qwen2.5-7b-instruct.Q4_K_M.gguf (référencé par llama-server.yml)
+│ ├── Bonsai-2-27B-PQ2_0-MTP.gguf (utilisé par bonsai-split.yml)
+│ ├── MiniCPM-V-4_7-35B-A3B-Q4_K_M.gguf + mmproj-*.gguf
 │ ├── Ternary-Bonsai-2-27B-PTQ1_0.gguf
 │ └── nomic-embed-text-v1.5.Q8_0.gguf
 ├── zim/
@@ -549,6 +562,7 @@ Un modèle multimodal (MoE) de 35B paramètres (seulement 3B actifs), optimisé 
 Lancer le mode :
 ```bash
 ~/ai-server/scripts/switch_mode.sh dev-vision
+```
 
 Ensuite, dans Open WebUI, sélectionner le modèle minicpm-vision. Utiliser le bouton + (Upload Files ou Capture) pour envoyer une image.
 Caractéristiques
@@ -557,72 +571,7 @@ Caractéristiques
 
     Vitesse : ~28 tokens/s
 
-    Contexte : 16K
-
-
----
-
-### 3. Mise à jour du dépôt GitHub (JanusAI)
-
-Pour le dépôt GitHub, le plus simple est d'utiliser l'interface web, car elle gère parfaitement le Markdown.
-
-#### A. Ajouter `compose/minicpm.yml`
-1. Va sur ton dépôt GitHub : `JanusAI` → dossier `compose`.
-2. Clique sur **Add file** → **Create new file**.
-3. Nomme-le `minicpm.yml`.
-4. Colle ce contenu :
-
-```yaml
-name: ai-server
-
-services:
-  minicpm-server:
-    image: bonsai-server:local
-    container_name: minicpm-server
-    restart: unless-stopped
-    runtime: nvidia
-    ports:
-      - "127.0.0.1:8090:8090"
-    volumes:
-      - /mnt/ai_data/models:/models:ro
-      - /home/soween/ai-server/llama-minicpm-build/build/bin:/app:ro
-    environment:
-      - NVIDIA_VISIBLE_DEVICES=1
-      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
-      - LD_LIBRARY_PATH=/app
-    working_dir: /app
-    networks:
-      - ai-net
-    command:
-      - "/app/llama-server"
-      - "-m"
-      - "/models/MiniCPM-V-4_7-35B-A3B-Q4_K_M.gguf"
-      - "--mmproj"
-      - "/models/mmproj-MiniCPM-V-4.7-35B-A3B-F16.gguf"
-      - "--host"
-      - "0.0.0.0"
-      - "--port"
-      - "8090"
-      - "--ctx-size"
-      - "16384"
-      - "--n-gpu-layers"
-      - "99"
-      - "--n-cpu-moe"
-      - "41"
-      - "--flash-attn"
-      - "on"
-      - "--cache-type-k"
-      - "q4_0"
-      - "--cache-type-v"
-      - "q4_0"
-      - "--alias"
-      - "minicpm-vision"
-
-networks:
-  ai-net:
-    external: true
-
----
+    Contexte : 256K (`--ctx-size 262144`, voir `compose/minicpm.yml`)
 
 ## 🎯 FONCTION 11 — STRATA (Qwen3.8-Coder 125B)
 
@@ -631,7 +580,7 @@ Un moteur d'inférence spécialisé pour les modèles MoE géants. Il permet de 
 
 ### Ce qu'on peut faire
 - **Coder avec une IA de niveau "expert"** (HumanEval+ > 93%).
-- Profiter d'un contexte natif de **128K tokens**.
+- Profiter d'un contexte jusqu'à **256K tokens** (`CTX=262144`, KV cache `q4_0` en streaming RAM) ; ~23 tok/s mesurés (voir `EXPERIMENTS.md`).
 - Bénéficier du **Speculative Decoding (MTP)** natif pour une génération rapide.
 
 ### Comment l'utiliser
@@ -648,3 +597,16 @@ Une petite interface web (Flask) qui permet de basculer entre les modes de Janus
 ### Comment l'utiliser
 Accessible via Tailscale à l'adresse : `https://<ton-tailnet>/control`
 Idéal pour changer de mode depuis un iPhone ou un autre ordinateur en déplacement.
+
+---
+
+## 🎯 FONCTION 13 — ASSISTANT MÉDICAL (Ling-3.0 124B « Santé »)
+
+### Ce que c'est
+Un modèle de 124B paramètres spécialisé santé (Ling-3.0 flash, variante Santé, quantifié Q6_K, 3 fichiers GGUF), servi par `compose/sante.yml` sur le port `8095` (contexte 16K).
+
+### Comment l'utiliser
+Lancer le mode : `~/ai-server/scripts/switch_mode.sh dev-sante`
+
+> ⚠️ Le fichier modèle est stocké sur SSD 3 (modèles lourds). Cet assistant ne remplace pas un avis médical.
+> Note : `scripts/switch_mode.sh` ne contient pas encore de cas `dev-sante` — voir README.

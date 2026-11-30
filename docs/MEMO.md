@@ -12,6 +12,10 @@ Kiwix (P500 local)	http://127.0.0.1:8082
 Qwen API (local)	http://127.0.0.1:8080/v1
 Bonsai API (local)	http://127.0.0.1:8083/v1
 Embeddings API (local)	http://127.0.0.1:8081/v1
+MiniCPM API (local)	http://127.0.0.1:8090/v1
+Strata API (local)	http://127.0.0.1:8092/v1
+Santé API (local)	http://127.0.0.1:8095/v1
+Janus-Control	https://p500.TAILNET_DOMAIN/control
 🚨 APRÈS REBOOT / CRASH
 Sur le P500
 
@@ -31,11 +35,14 @@ Rien à faire. Si erreur → fermer / rouvrir la PWA.
 🔄 CHANGER DE MODE
 Tableau des modes
 Mode	GPU 0	GPU 1	CPU	Contexte	Usage
-rag	Qwen 2.5	embeddings	—	16K	RAG + Kiwix
+rag	Qwen 3.5	embeddings	—	16K	RAG + Kiwix
 dev-single	—	Bonsai 27B	—	16K	Dev rapide
 dev-split	Bonsai ½	Bonsai ½	—	16K	Dev qualité max
 dev-long	Bonsai ½	Bonsai ½	—	128K	Dev très long contexte
-mixed	Qwen 2.5	Bonsai 27B	embeddings	4K+4K	Les deux
+mixed	Qwen 3.5	Bonsai 27B	embeddings	16K+16K	Les deux
+dev-vision	—	MiniCPM 35B	—	256K	Vision + vitesse (port 8090)
+dev-strata	Qwen3.8 125B	Qwen3.8 125B	RAM	128K–256K	Dev expert MoE (port 8092)
+dev-sante	—	Ling-3.0 124B	—	16K	Assistant médical (port 8095)
 status	—	—	—	—	Diagnostic
 
 Kiwix + Open WebUI : toujours actifs, tous modes confondus.
@@ -46,6 +53,9 @@ Depuis le P500
 ~/ai-server/scripts/switch_mode.sh dev-split
 ~/ai-server/scripts/switch_mode.sh dev-long
 ~/ai-server/scripts/switch_mode.sh mixed
+~/ai-server/scripts/switch_mode.sh dev-vision
+~/ai-server/scripts/switch_mode.sh dev-strata
+~/ai-server/scripts/switch_mode.sh dev-sante   # (cas à ajouter dans switch_mode.sh)
 ~/ai-server/scripts/switch_mode.sh status
 Depuis le CF20
 
@@ -129,6 +139,9 @@ docker compose -f embeddings.yml down
 docker compose -f bonsai-single.yml down
 docker compose -f bonsai-split.yml down
 docker compose -f mixed.yml down
+docker compose -f minicpm.yml down
+docker compose -f strata.yml down
+docker compose -f sante.yml down
 GPU
 
 nvidia-smi
@@ -185,7 +198,7 @@ docker logs bonsai-server --tail 50
 ~/ai-server/scripts/switch_mode.sh dev-single
 Bascule de mode qui échoue
 
-for c in llama-server embeddings-server bonsai-server; do
+for c in llama-server embeddings-server bonsai-server minicpm-server strata-server sante-server; do
 docker rm -f $c 2>/dev/null
 done
 sleep 5

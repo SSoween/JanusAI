@@ -47,7 +47,7 @@ Admin Settings → Integrations → External Tool Servers → +
 
 ## 3. Prérequis — Tool Calling natif
 Pour que ces tools fonctionnent, le modèle doit supporter le tool calling.
-- Qwen 2.5 7B : OK (mode `rag`)
+- Qwen (mode `rag`) : OK
 - Ternary Bonsai 27B : nécessite `--jinja` (déjà activé) + Function Calling = Native
 
 **Contexte recommandé** :

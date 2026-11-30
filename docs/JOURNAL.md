@@ -20,7 +20,7 @@ Ce document retrace les étapes clés, les choix techniques et les obstacles ren
 - **Compilation** : Build custom avec `-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=61` (spécifique à l'architecture Pascal).
 - **Contexte** : Grâce à la quantification du KV Cache (`--cache-type-k q8_0` ou `q4_0`) et au Flash Attention, atteinte d'un contexte de **128K tokens** en mode `dev-long` (split sur les 2 GPU).
 - **Performance** : Stable à ~15-17 tokens/seconde.
-- **Bascule** : Création du script `switch_mode.sh` permettant de basculer entre 5 modes (`rag`, `dev-single`, `dev-split`, `dev-long`, `mixed`).
+- **Bascule** : Création du script `switch_mode.sh` permettant de basculer entre les modes (`rag`, `dev-single`, `dev-split`, `dev-long`, `mixed`, puis `dev-vision`, `dev-strata`, `dev-sante`).
 
 ## 🌍 Phase 4 : Accès Distant et Sécurité (Tailscale)
 - **VPN maillé** : Installation de Tailscale pour un accès sécurisé depuis iOS, Mac et CF-20.
@@ -36,9 +36,16 @@ Ce document retrace les étapes clés, les choix techniques et les obstacles ren
 ## 🔬 Phase 6 : Explorations et Optimisations
 - **MTP (Speculative Decoding)** : Testé avec le modèle PQ2_0-MTP. Gain nul sur l'architecture Pascal (le goulot d'étranglement est la bande passante mémoire). Le modèle PQ2_0 a été conservé car il boucle moins que le PTQ1_0.
 - **RAM** : Passage à 128 Go. N'affecte pas l'inférence actuelle (tout tient en VRAM) mais ouvre la porte aux modèles MoE avec offload CPU.
-- **Techniques écartées** : Strata (nécessite 12 Go+ VRAM), DeepInfer (datacenter), P/D Split (pas de NVLink), eGPU AMD (trop complexe), Tesla P40 (bricolage refroidissement).
+- **Techniques écartées** : DeepInfer (datacenter), P/D Split (pas de NVLink), eGPU AMD (trop complexe), Tesla P40 (bricolage refroidissement).
+
+## 🧪 Phase 7 : Nouveaux modes (Novembre 2026)
+- **MiniCPM-V 4.7 35B (MoE)** : mode `dev-vision` (`minicpm.yml`, port 8090, contexte 256K, `--n-cpu-moe 41`). Vision + génération de code rapide.
+- **Strata + Qwen3.8 125B (MoE)** : mode `dev-strata` (`strata.yml`, port 8092). Contrairement à l'hypothèse initiale (« 12 Go+ de VRAM requis »), il fonctionne grâce au streaming des experts depuis la RAM (128 Go) : ~23 tok/s. Colibri a été comparé et écarté (voir `EXPERIMENTS.md`).
+- **Ling-3.0 124B « Santé »** : modèle médical (`sante.yml`, port 8095, contexte 16K).
+- **Janus-Control** : panneau web Flask (`control/`, `control.yml`) pour basculer de mode d'un clic.
+- **Qwen 3.5 9B** : remplace Qwen 2.5 7B pour le RAG/chat (annoncé dans les README ; les fichiers `compose/llama-server.yml` et `scripts/setup/download-models.sh` référencent encore Qwen 2.5).
 
 ## ✅ État Actuel
 - **Stabilité** : Système robuste, sauvegardé (locale + SSD externe), documenté.
-- **Performances** : Qwen 2.5 7B pour le RAG (rapide), Bonsai 27B pour le dev (128K de contexte).
-- **Tests en cours** : MiniCPM-V 4.7 (MoE) et Strata (Qwen3.8) sur le banc d'essai.
+- **Performances** : Qwen pour le RAG (rapide), Bonsai 27B pour le dev (128K de contexte), Strata/MiniCPM/Santé pour les usages spécialisés.
+- **À corriger** : cas `dev-sante` absent de `scripts/switch_mode.sh` ; migration Qwen 2.5 → 3.5 à reporter dans les compose et le script de téléchargement.

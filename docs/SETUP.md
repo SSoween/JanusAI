@@ -213,17 +213,27 @@ Attendu :
 - `nomic-embed-text-v1.5.Q8_0.gguf` (~140 Mo)
 - `Ternary-Bonsai-2-27B-PTQ1_0.gguf` (~5,6 Go)
 
+### Modèles optionnels (non téléchargés par `download-models.sh`)
+
+> Le README annonce **Qwen 3.5 9B** pour les modes `rag` / `mixed` ; `compose/llama-server.yml` et le script de téléchargement utilisent encore Qwen 2.5 7B — adapter le nom du fichier `.gguf` dans le compose si tu passes à Qwen 3.5.
+
+- `Bonsai-2-27B-PQ2_0-MTP.gguf` : utilisé par `bonsai-split.yml` (modes `dev-split` / `dev-long`)
+- `MiniCPM-V-4_7-35B-A3B-Q4_K_M.gguf` + `mmproj-MiniCPM-V-4.7-35B-A3B-F16.gguf` : mode `dev-vision`
+- Modèles Strata (`/mnt/ai_data/strata` ou `/mnt/ai_ext/models/strata`, variante IQ1_M) : mode `dev-strata`
+- `Ling-3.0-flash-Sante-AD-Q6_K-*.gguf` (3 fichiers) : mode `dev-sante`
+
 ---
 
 ## 8. Déploiement des services
 
 ### Copier la configuration
 
-    mkdir -p ~/ai-server/{compose,scripts,configs,logs,bonsai-image}
+    mkdir -p ~/ai-server/{compose,scripts,configs,logs,bonsai-image,control}
     cp -r compose/* ~/ai-server/compose/
     cp -r scripts/* ~/ai-server/scripts/
     cp -r configs/* ~/ai-server/configs/
     cp bonsai-image/Dockerfile ~/ai-server/bonsai-image/
+    cp -r control ~/ai-server/   # panneau Janus-Control (optionnel)
     chmod +x ~/ai-server/scripts/*.sh
 
 ### Construire l'image Bonsai custom
@@ -337,4 +347,4 @@ Le serveur est opérationnel. Consulter :
 
 - `docs/MEMO.md` pour l'aide-mémoire quotidien
 - `docs/FEATURES.md` pour les capacités complètes
-- `docs/TROUBLESHOOTING.md` pour les erreurs courantes
+- `docs/MEMO.md` pour le dépannage courant (conteneurs, Tailscale, Open WebUI)
