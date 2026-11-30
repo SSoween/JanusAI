@@ -1,6 +1,6 @@
 # 🧠 JanusAI — Serveur IA bi-GPU sur matériel de 2016
 
-**🇬🇧 [Read in English](README.md)**
+**🇬🇧 [Read in English](README.md)** · **🌐 [Site visuel](https://ssoween.github.io/JanusAI/)**
 
 > Un serveur IA local, offline, multi-modes, qui fait tourner un modèle **27B à 128K de contexte** sur **2 × GTX 1070**.
 
@@ -178,6 +178,7 @@ JanusAI/
 ├── docs/              # Documentation détaillée
 │   └── hardware/      # Photos du montage
 ├── examples/          # Templates de config (.env.example)
+├── index.html, sw.js, manifest.webmanifest, img/, icons/   # Site GitHub Pages (PWA)
 └── JanusAI-FONCTIONS.html   # Présentation visuelle des fonctions
 ```
 

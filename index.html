@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JanusAI</title>
+<meta name="description" content="JanusAI — un serveur IA local, offline, multi-modes sur 2 × GTX 1070. A local, offline, multi-mode AI server on 2 × GTX 1070.">
+<meta name="theme-color" content="#05070d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="JanusAI">
+<meta property="og:description" content="Local, offline, multi-mode AI server — 27B model at 128K context on 2 × GTX 1070.">
+<meta property="og:image" content="img/hw-5-gpus.jpg">
+<style>
+:root{
+  --bg:#05070d; --panel:#0a1220; --panel2:#0d1830; --ink:#e6f1ff; --mute:#8aa0bd; --dim:#50627c;
+  --cyan:#19e3ff; --violet:#b47bff; --gold:#ffc83d; --orange:#ff7a3c; --green:#39ff9c;
+  --edge:#19e3ff44; --cut:16px;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;border-radius:0}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* mesh background */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+   radial-gradient(1100px 560px at 85% -8%,#0f4a6a55,transparent 70%),
+   radial-gradient(900px 520px at -8% 28%,#4a1a7a38,transparent 70%),
+   radial-gradient(800px 500px at 60% 110%,#7a3a0a22,transparent 70%),
+   repeating-linear-gradient(45deg,#19e3ff08 0 1px,transparent 1px 28px),
+   repeating-linear-gradient(-45deg,#b47bff08 0 1px,transparent 1px 28px),
+   linear-gradient(#0000 31px,#19e3ff10 32px) 0 0/32px 32px,
+   linear-gradient(90deg,#0000 31px,#19e3ff10 32px) 0 0/32px 32px,
+   var(--bg)}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+code,.mono{font-family:var(--mono)}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
+
+/* chamfered box */
+.cut{--c:var(--cut);position:relative;isolation:isolate;
+  clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c))}
+.cut::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--edge)}
+.cut::after{content:"";position:absolute;inset:1px;z-index:-1;background:var(--fill,var(--panel));
+  clip-path:polygon(calc(var(--c) - .42px) 0,100% 0,100% calc(100% - var(--c) + .42px),calc(100% - var(--c) + .42px) 100%,0 100%,0 calc(var(--c) - .42px))}
+.cut.hot{--edge:linear-gradient(135deg,var(--cyan),var(--violet))}
+.cut.gold{--edge:#ffc83d88}
+.cut.sm{--c:9px}
+.cut.lg{--c:26px}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:#05070dd9;backdrop-filter:blur(8px);border-bottom:1px solid #19e3ff22;padding-top:env(safe-area-inset-top,0px)}
+header.top .wrap{display:flex;align-items:center;gap:14px;height:54px}
+.brand{display:flex;align-items:center;gap:10px;font:700 15px var(--mono);letter-spacing:.14em;color:var(--ink);text-transform:uppercase}
+.brand:hover{text-decoration:none}
+.brand svg{width:26px;height:26px}
+nav.menu{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav.menu a{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);padding:8px 10px;white-space:nowrap}
+nav.menu a:hover{color:var(--cyan);text-decoration:none}
+.btn{--edge:#19e3ff66;font:700 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);background:none;border:0;padding:9px 14px;cursor:pointer;--c:8px}
+.btn::after{background:#0a1a2c}
+.btn:hover,.btn[aria-pressed=true]{color:#fff;--edge:var(--cyan)}
+.btn:focus-visible,summary:focus-visible,a:focus-visible,.gal button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.gold{color:var(--gold);--edge:#ffc83d77}
+@media(max-width:760px){nav.menu{display:none}}
+
+/* hero */
+.hero{position:relative;padding:44px 0 30px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.eyebrow{font:700 12px var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+h1{font:800 clamp(38px,7vw,76px)/.98 var(--sans);letter-spacing:-.03em;margin:.25em 0 .2em}
+h1 b{background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,2.2vw,21px);color:#c3d4ec;max-width:34em;margin:0 0 20px}
+.hero-photo{--c:34px;--edge:linear-gradient(135deg,var(--cyan),var(--violet) 60%,var(--gold));aspect-ratio:4/3.1;background:#000}
+.hero-photo img{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);object-fit:cover;opacity:.82;z-index:0;clip-path:polygon(33px 0,100% 0,100% calc(100% - 33px),calc(100% - 33px) 100%,0 100%,0 33px)}
+.hero-photo::after{display:none}
+.hero-photo .scan{position:absolute;inset:1px;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 3px,#19e3ff0d 3px 4px),linear-gradient(180deg,#0000 60%,#05070dcc)}
+.hero-photo .tag{position:absolute;left:18px;bottom:14px;z-index:2;font:700 11px var(--mono);letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 34px}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{padding:16px 16px 14px;--c:14px}
+.kpi .n{font:800 clamp(26px,4vw,38px)/1 var(--sans);letter-spacing:-.02em;color:#fff}
+.kpi .n small{font:700 13px var(--mono);color:var(--mute);letter-spacing:.06em}
+.kpi .l{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:8px}
+.kpi:nth-child(1){--edge:#19e3ff77}.kpi:nth-child(2){--edge:#b47bff77}.kpi:nth-child(3){--edge:#ffc83d77}.kpi:nth-child(4){--edge:#39ff9c77}
+.kpi:nth-child(1) .n{color:var(--cyan)}.kpi:nth-child(2) .n{color:var(--violet)}.kpi:nth-child(3) .n{color:var(--gold)}.kpi:nth-child(4) .n{color:var(--green)}
+
+/* section toolbar + list */
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.bar h2{font:700 12px var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--mute);margin:0;flex:1}
+.secs{display:grid;gap:10px}
+details.sec{--fill:#0a1220e6;--edge:#19e3ff33;transition:filter .2s}
+details.sec:hover{--edge:#19e3ff77}
+details.sec[open]{--edge:var(--accent,#19e3ff);--fill:#0a1424f2;filter:drop-shadow(0 0 14px #19e3ff1f)}
+details.sec>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:52px 1fr auto 24px;gap:14px;align-items:center;padding:16px 18px}
+details.sec>summary::-webkit-details-marker{display:none}
+.num{font:800 22px var(--mono);color:var(--accent,var(--cyan));letter-spacing:.04em}
+.st{font:700 17px var(--sans);letter-spacing:-.01em}
+.te{font-size:14px;color:var(--mute);margin-top:2px}
+.chip{font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent,var(--cyan));padding:5px 9px;white-space:nowrap;--c:6px;--edge:color-mix(in srgb,var(--accent,#19e3ff) 55%,transparent)}
+.chip::after{background:#06101c}
+.chev{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--accent,var(--cyan));transition:transform .2s;justify-self:end}
+details[open]>summary .chev{transform:rotate(180deg)}
+@media(max-width:700px){details.sec>summary{grid-template-columns:34px 1fr 20px}.chip{display:none}.num{font-size:17px}}
+.body{padding:6px 18px 22px;border-top:1px solid #19e3ff1c}
+.body h3{font:700 12px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--accent,var(--cyan));margin:26px 0 12px}
+.body p{color:#c3d4ec;max-width:64em}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:860px){.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.g2,.g3{grid-template-columns:1fr}}
+.card{padding:16px 16px 14px;--c:12px;--fill:var(--panel2);--edge:#19e3ff2e}
+.card h4{margin:0 0 4px;font:700 15px var(--sans)}
+.card p{margin:0;font-size:14px;color:var(--mute)}
+.card .ic{font:800 11px var(--mono);letter-spacing:.14em;color:var(--c1,var(--cyan));margin-bottom:8px;display:block;text-transform:uppercase}
+.card:hover{--edge:var(--c1,#19e3ff)}
+
+/* modes widget */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.tabs .btn{font-size:11px;padding:8px 11px}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:14px;position:relative}
+@media(max-width:620px){.mode{grid-template-columns:1fr}}
+.gpu{padding:16px;min-height:130px;--c:18px;--fill:#07101e}
+.gpu .hd{font:700 11px var(--mono);letter-spacing:.16em;color:var(--mute);text-transform:uppercase;margin-bottom:12px;display:flex;justify-content:space-between}
+.gpu .hd i{font-style:normal;color:var(--dim)}
+.gpu.on{--edge:linear-gradient(135deg,var(--cyan),var(--violet))}
+.gpu.idle .m{color:var(--dim);border-color:#1a2a40}
+.m{display:block;margin:6px 0;padding:9px 11px;font:700 14px var(--sans);color:#fff;border-left:3px solid var(--cyan);background:linear-gradient(90deg,#19e3ff22,transparent)}
+.m.v{border-color:var(--violet);background:linear-gradient(90deg,#b47bff26,transparent)}
+.m.o{border-color:var(--orange);background:linear-gradient(90deg,#ff7a3c26,transparent)}
+.m.g{border-color:var(--gold);background:linear-gradient(90deg,#ffc83d22,transparent)}
+.m small{display:block;font:500 11px var(--mono);color:var(--mute);letter-spacing:.04em;margin-top:1px}
+.link{grid-column:1/-1;text-align:center;font:700 11px var(--mono);letter-spacing:.18em;color:var(--gold);text-transform:uppercase;padding:2px 0}
+.link::before,.link::after{content:"";display:inline-block;width:11%;height:1px;background:linear-gradient(90deg,transparent,var(--gold));vertical-align:middle;margin:0 10px}
+.link::after{transform:scaleX(-1)}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:stretch}
+.fact{padding:10px 14px;font:600 12px var(--mono);--c:9px;--fill:#07101e}
+.fact b{display:block;font:800 18px var(--sans);color:#fff;margin-top:2px}
+.ruler{margin:20px 6px 6px;position:relative;height:34px}
+.ruler .rail{position:absolute;left:0;right:0;top:15px;height:3px;background:linear-gradient(90deg,#19e3ff55,#b47bff55)}
+.ruler .tick{position:absolute;top:8px;width:1px;height:17px;background:#8aa0bd77}
+.ruler .tl{position:absolute;top:26px;font:600 10px var(--mono);color:var(--dim);transform:translateX(-50%)}
+.ruler .pin{position:absolute;top:6px;width:14px;height:22px;background:var(--gold);transform:translateX(-50%);clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);transition:left .35s cubic-bezier(.2,.8,.2,1)}
+.ruler .pin2{background:var(--cyan)}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+
+/* diagrams */
+.diagram{padding:14px;--c:22px;--fill:#060d19;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:760px;height:auto}
+.diagram text{font-family:var(--sans)}
+@media(prefers-reduced-motion:no-preference){.flow{stroke-dasharray:5 7;animation:flow 1.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-24}}}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font:600 11px var(--mono);color:var(--mute);letter-spacing:.08em;margin-top:12px}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:760px){.steps{grid-template-columns:1fr 1fr}}
+.stp{padding:14px 16px;--c:12px;--fill:var(--panel2)}
+.stp b{display:block;font:800 11px var(--mono);letter-spacing:.2em;color:var(--gold);margin-bottom:5px}
+.stp span{font-size:14px;color:#c3d4ec}
+
+/* bars */
+.bars{display:grid;gap:10px;margin:10px 0}
+.brow{display:grid;grid-template-columns:150px 1fr 74px;gap:12px;align-items:center;font-size:14px}
+.brow .lab{color:#c3d4ec}.brow .lab small{display:block;color:var(--dim);font:500 11px var(--mono)}
+.brow .val{font:700 13px var(--mono);color:#fff;text-align:right}
+.track{position:relative;height:18px;background:#0a1a2c;clip-path:polygon(0 0,100% 0,100% 100%,7px 100%,0 calc(100% - 7px))}
+.fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--b1,#19e3ff),var(--b2,#b47bff));clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.mark span{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font:700 9px var(--mono);color:var(--gold);white-space:nowrap;letter-spacing:.1em}
+@media(max-width:600px){.brow{grid-template-columns:92px 1fr 62px;gap:8px;font-size:13px}}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:760px){.gal{grid-template-columns:repeat(2,1fr)}}
+.gal button{all:unset;cursor:zoom-in;display:block;--c:14px;--fill:#000;--edge:#19e3ff44}
+.gal button{position:relative;isolation:isolate;aspect-ratio:4/3;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-sizing:border-box}
+.gal button::before{content:"";position:absolute;inset:0;background:#19e3ff55;z-index:-2}
+.gal img{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);object-fit:cover;clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px);transition:transform .35s,filter .35s;filter:saturate(.9) brightness(.9)}
+.gal button:hover img{transform:scale(1.04);filter:none}
+.gal figcaption{position:absolute;left:0;right:0;bottom:1px;padding:22px 12px 9px;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#d8e8ff;background:linear-gradient(180deg,transparent,#000c)}
+dialog{border:0;background:#000;padding:0;max-width:96vw;max-height:94vh;color:#fff;clip-path:polygon(28px 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%,0 28px)}
+dialog::backdrop{background:#02040acc;backdrop-filter:blur(4px)}
+dialog img{display:block;max-width:96vw;max-height:84vh}
+dialog .cap{padding:10px 18px;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);display:flex;justify-content:space-between;gap:20px;align-items:center}
+dialog .btn{--c:6px;padding:6px 10px}
+
+.spec{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;margin:0;padding:0;list-style:none}
+@media(max-width:620px){.spec{grid-template-columns:1fr}}
+.spec li{display:flex;gap:10px;font-size:14px;padding:8px 0;border-bottom:1px solid #19e3ff14}
+.spec li b{font:700 11px var(--mono);letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;min-width:74px;padding-top:2px}
+
+pre.cmd{position:relative;margin:0 0 8px;padding:11px 84px 11px 14px;font:13px/1.5 var(--mono);color:#cfe8ff;background:#050b15;overflow-x:auto;--c:10px;--fill:#050b15}
+pre.cmd .cp{position:absolute;right:8px;top:8px}
+pre.cmd .cm{color:var(--dim)}
+table.t{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+table.t th{font:700 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);text-align:left;padding:8px 10px;border-bottom:1px solid #19e3ff44}
+table.t td{padding:8px 10px;border-bottom:1px solid #19e3ff14;color:#c3d4ec;vertical-align:top}
+table.t td:first-child{font-family:var(--mono);color:#fff}
+.tw{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+ul.tick{margin:8px 0;padding:0;list-style:none}
+ul.tick li{padding:6px 0 6px 22px;position:relative;color:#c3d4ec;font-size:15px}
+ul.tick li::before{content:"";position:absolute;left:2px;top:14px;width:9px;height:9px;background:var(--accent,var(--cyan));clip-path:polygon(0 0,100% 0,100% 60%,60% 100%,0 100%)}
+ul.tick.no li::before{background:var(--orange)}
+footer{margin:46px 0 34px;padding-top:22px;border-top:1px solid #19e3ff22;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between}
+footer .mono{letter-spacing:.1em}
+[lang=fr] [data-l=en],[lang=en] [data-l=fr]{display:none!important}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="JanusAI">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 4h46v38l-14 18H4V18z" fill="none" stroke="#19e3ff" stroke-width="3"/><path d="M22 18h8v26h-8z" fill="#ffc83d"/><path d="M34 18h8v26h-8z" fill="#19e3ff"/></svg>
+      JanusAI
+    </a>
+    <nav class="menu" aria-label="Sections">
+      <a href="#s-what" data-t="n_what"></a><a href="#s-modes" data-t="n_modes"></a><a href="#s-arch" data-t="n_arch"></a>
+      <a href="#s-hw" data-t="n_hw"></a><a href="#s-start" data-t="n_start"></a><a href="#s-docs" data-t="n_docs"></a>
+    </nav>
+    <button class="btn cut sm" id="install" hidden data-t="install"></button>
+    <button class="btn cut sm" id="lang" aria-label="Language">EN</button>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow" data-t="eyebrow"></div>
+        <h1>Janus<b>AI</b></h1>
+        <p class="lead" data-t="lead"></p>
+        <div class="cta">
+          <a class="btn cut hot" href="#s-modes" data-t="cta1" style="text-decoration:none"></a>
+          <a class="btn cut gold" href="https://github.com/SSoween/JanusAI" target="_blank" rel="noopener" style="text-decoration:none">GitHub ↗</a>
+        </div>
+      </div>
+      <figure class="hero-photo cut lg" style="margin:0">
+        <img src="img/hw-5-gpus.jpg" alt="2 × GTX 1070 in a ThinkStation P500" fetchpriority="high">
+        <div class="scan"></div>
+        <figcaption class="tag" data-t="heroTag"></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="bar">
+    <h2 data-t="explore"></h2>
+    <button class="btn cut sm" id="openAll" data-t="openAll"></button>
+    <button class="btn cut sm" id="closeAll" data-t="closeAll"></button>
+  </div>
+
+  <div class="secs" id="secs">
+
+    <!-- 01 WHAT -->
+    <details class="sec cut" id="s-what" style="--accent:var(--cyan)">
+      <summary><span class="num">01</span><span><span class="st" data-t="s1t"></span><div class="te" data-t="s1d"></div></span><span class="chip cut" data-t="s1c"></span><span class="chev"></span></summary>
+      <div class="body">
+        <div class="grid g3" id="features"></div>
+      </div>
+    </details>
+
+    <!-- 02 MODES -->
+    <details class="sec cut" id="s-modes" style="--accent:var(--violet)">
+      <summary><span class="num">02</span><span><span class="st" data-t="s2t"></span><div class="te" data-t="s2d"></div></span><span class="chip cut" data-t="s2c"></span><span class="chev"></span></summary>
+      <div class="body">
+        <p data-t="s2p"></p>
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <div class="mode" id="mode"></div>
+        <div class="facts" id="facts"></div>
+        <div class="ruler" id="ruler" aria-hidden="true"></div>
+        <p class="note" id="mnote"></p>
+        <h3 data-t="perfT"></h3>
+        <div class="bars" id="perf"></div>
+        <p class="note" data-t="perfN"></p>
+      </div>
+    </details>
+
+    <!-- 03 ARCH -->
+    <details class="sec cut" id="s-arch" style="--accent:var(--gold)">
+      <summary><span class="num">03</span><span><span class="st" data-t="s3t"></span><div class="te" data-t="s3d"></div></span><span class="chip cut" data-t="s3c"></span><span class="chev"></span></summary>
+      <div class="body">
+        <p data-t="s3p"></p>
+        <div class="diagram cut lg"><svg id="arch" viewBox="0 0 980 440" role="img" aria-label="Architecture"></svg></div>
+        <div class="legend">
+          <span><i style="background:var(--cyan)"></i><span data-t="lgFlow"></span></span>
+          <span><i style="background:var(--violet)"></i><span data-t="lgModel"></span></span>
+          <span><i style="background:var(--gold)"></i><span data-t="lgEdge"></span></span>
+          <span><i style="background:var(--orange)"></i><span data-t="lgTool"></span></span>
+        </div>
+        <h3 data-t="remoteT"></h3>
+        <div class="steps" id="remote"></div>
+        <h3 data-t="containersT"></h3>
+        <div class="tw"><table class="t" id="ctab"></table></div>
+      </div>
+    </details>
+
+    <!-- 04 HARDWARE -->
+    <details class="sec cut" id="s-hw" style="--accent:var(--orange)">
+      <summary><span class="num">04</span><span><span class="st" data-t="s4t"></span><div class="te" data-t="s4d"></div></span><span class="chip cut" data-t="s4c"></span><span class="chev"></span></summary>
+      <div class="body">
+        <div class="gal" id="gal"></div>
+        <h3 data-t="specT"></h3>
+        <ul class="spec" id="spec"></ul>
+        <p class="note" data-t="hwN"></p>
+      </div>
+    </details>
+
+    <!-- 05 WHY -->
+    <details class="sec cut" id="s-why" style="--accent:var(--green)">
+      <summary><span class="num">05</span><span><span class="st" data-t="s5t"></span><div class="te" data-t="s5d"></div></span><span class="chip cut" data-t="s5c"></span><span class="chev"></span></summary>
+      <div class="body">
+        <h3 data-t="fitT"></h3>
+        <p data-t="fitP"></p>
+        <div class="bars" id="fit"></div>
+        <p class="note" data-t="fitN"></p>
+        <div class="grid g2" id="why"></div>
+      </div>
+    </details>
+
+    <!-- 06 TOOLS -->
+    <details class="sec cut" id="s-tools" style="--accent:var(--orange)">
+      <summary><span class="num">06</span><span><span class="st" data-t="s6t"></span><div class="te" data-t="s6d"></div></span><span class="chip cut" data-t="s6c"></span><span class="chev"></span></summary>
+      <div class="body">
+        <div class="grid g3" id="tools"></div>
+        <p class="note" data-t="toolsN"></p>
+      </div>
+    </details>
+
+    <!-- 07 OPS -->
+    <details class="sec cut" id="s-ops" style="--accent:var(--violet)">
+      <summary><span class="num">07</span><span><span class="st" data-t="s7t"></span><div class="te" data-t="s7d"></div></span><span class="chip cut" data-t="s7c"></span><span class="chev"></span></summary>
+      <div class="body">
+        <div class="tw"><table class="t" id="scripts"></table></div>
+      </div>
+    </details>
+
+    <!-- 08 START -->
+    <details class="sec cut" id="s-start" style="--accent:var(--cyan)">
+      <summary><span class="num">08</span><span><span class="st" data-t="s8t"></span><div class="te" data-t="s8d"></div></span><span class="chip cut" data-t="s8c"></span><span class="chev"></span></summary>
+      <div class="body">
+        <h3 data-t="reqT"></h3>
+        <ul class="tick" id="req"></ul>
+        <h3 data-t="installT"></h3>
+        <div id="install6"></div>
+        <p class="note" data-t="startN"></p>
+      </div>
+    </details>
+
+    <!-- 09 LIMITS -->
+    <details class="sec cut" id="s-limits" style="--accent:var(--orange)">
+      <summary><span class="num">09</span><span><span class="st" data-t="s9t"></span><div class="te" data-t="s9d"></div></span><span class="chip cut" data-t="s9c"></span><span class="chev"></span></summary>
+      <div class="body">
+        <div class="two">
+          <div><h3 data-t="limT"></h3><ul class="tick no" id="lims"></ul></div>
+          <div><h3 data-t="nextT"></h3><ul class="tick" id="next"></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 10 DOCS -->
+    <details class="sec cut" id="s-docs" style="--accent:var(--gold)">
+      <summary><span class="num">10</span><span><span class="st" data-t="s10t"></span><div class="te" data-t="s10d"></div></span><span class="chip cut" data-t="s10c"></span><span class="chev"></span></summary>
+      <div class="body">
+        <div class="grid g3" id="docs"></div>
+        <p class="note" data-t="docsN"></p>
+      </div>
+    </details>
+  </div>
+
+  <footer>
+    <span class="mono">JANUSAI · MIT · <a href="https://github.com/SSoween/JanusAI" target="_blank" rel="noopener">github.com/SSoween/JanusAI</a></span>
+    <span data-t="foot"></span>
+  </footer>
+</main>
+
+<dialog id="lb"><img id="lbimg" alt=""><div class="cap"><span id="lbcap"></span><button class="btn cut sm" id="lbx">✕</button></div></dialog>
+
+<script>
+(() => {
+'use strict';
+const REPO = 'https://github.com/SSoween/JanusAI';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+let lang = (navigator.language || 'fr').toLowerCase().startsWith('en') ? 'en' : 'fr';
+try { const s = localStorage.getItem('janus-lang'); if (s === 'fr' || s === 'en') lang = s; } catch (e) {}
+const t = (o) => (o && typeof o === 'object' && !Array.isArray(o)) ? (o[lang] ?? o.fr) : o;
+
+/* ---------- content ---------- */
+const D = {
+  n_what: { fr: 'Fonctions', en: 'Features' }, n_modes: { fr: 'Modes', en: 'Modes' }, n_arch: { fr: 'Architecture', en: 'Architecture' },
+  n_hw: { fr: 'Matériel', en: 'Hardware' }, n_start: { fr: 'Démarrer', en: 'Start' }, n_docs: { fr: 'Docs', en: 'Docs' },
+  install: { fr: 'Installer', en: 'Install' },
+  eyebrow: { fr: 'IA locale · hors-ligne · bi-GPU', en: 'Local · offline · bi-GPU AI' },
+  lead: { fr: 'Un serveur IA privé, sans cloud, qui fait tourner un modèle 27B à 128K de contexte sur deux GTX 1070 de 2016 — accessible depuis n’importe quel appareil.', en: 'A private, cloud-free AI server running a 27B model at 128K context on two 2016 GTX 1070s — reachable from any device.' },
+  cta1: { fr: 'Voir les 8 modes', en: 'See the 8 modes' },
+  heroTag: { fr: 'ThinkStation P500 · 2 × GTX 1070', en: 'ThinkStation P500 · 2 × GTX 1070' },
+  explore: { fr: 'Explorer · sections repliées', en: 'Explore · folded sections' },
+  openAll: { fr: 'Tout déplier', en: 'Expand all' }, closeAll: { fr: 'Tout replier', en: 'Collapse all' },
+  s1t: { fr: 'Ce que ça fait', en: 'What it does' }, s1d: { fr: '6 usages, un seul serveur, aucune donnée qui sort.', en: '6 use cases, one server, no data leaves.' }, s1c: { fr: '6 usages', en: '6 uses' },
+  s2t: { fr: 'Modes & bascule', en: 'Modes & switching' }, s2d: { fr: '8 modes qui reconfigurent les GPU en ~30 secondes.', en: '8 modes that reconfigure the GPUs in ~30 seconds.' }, s2c: { fr: '8 modes', en: '8 modes' },
+  s2p: { fr: 'Les deux GPU n’ont que 8 Go chacun : on ne charge donc qu’un « mode » à la fois. Choisis un mode pour voir comment la VRAM est répartie.', en: 'Each GPU has only 8 GB, so one “mode” is loaded at a time. Pick a mode to see how the VRAM is shared.' },
+  s3t: { fr: 'Architecture', en: 'Architecture' }, s3d: { fr: 'Open WebUI devant des serveurs llama.cpp, accès distant par Tailscale.', en: 'Open WebUI in front of llama.cpp servers, remote access via Tailscale.' }, s3c: { fr: '11 conteneurs', en: '11 containers' },
+  s3p: { fr: 'Tout vit sur un réseau Docker privé (ai-net). Seul Open WebUI est exposé — localement — et Tailscale fait le pont HTTPS vers tes appareils.', en: 'Everything lives on a private Docker network (ai-net). Only Open WebUI is exposed — locally — and Tailscale bridges HTTPS to your devices.' },
+  s4t: { fr: 'Matériel', en: 'Hardware' }, s4d: { fr: 'Une workstation Lenovo de 2016, 128 Go de RAM, ~300 € d’occasion.', en: 'A 2016 Lenovo workstation, 128 GB RAM, ~€300 second-hand.' }, s4c: { fr: '6 photos', en: '6 photos' },
+  s5t: { fr: 'Choix techniques', en: 'Design choices' }, s5d: { fr: 'Pourquoi un 27B tient dans 8 Go, pourquoi 2 GPU, Strata, Tailscale.', en: 'Why a 27B fits in 8 GB, why 2 GPUs, Strata, Tailscale.' }, s5c: { fr: '4 décisions', en: '4 decisions' },
+  s6t: { fr: 'Outils agent & bibliothèque', en: 'Agent tools & library' }, s6d: { fr: 'Terminal sandboxé, GitHub, Kiwix : l’IA agit, pas seulement répond.', en: 'Sandboxed terminal, GitHub, Kiwix: the AI acts, not just answers.' }, s6c: { fr: '3 outils', en: '3 tools' },
+  s7t: { fr: 'Exploitation', en: 'Operations' }, s7d: { fr: 'Bascule, sauvegardes, nettoyage, reprise après reboot.', en: 'Switching, backups, cleanup, post-reboot recovery.' }, s7c: { fr: '9 scripts', en: '9 scripts' },
+  s8t: { fr: 'Démarrer en 6 étapes', en: 'Start in 6 steps' }, s8d: { fr: 'Du clone Git au mode RAG actif, ~250 Go de disque.', en: 'From Git clone to a running RAG mode, ~250 GB of disk.' }, s8c: { fr: 'Linux + Docker', en: 'Linux + Docker' },
+  s9t: { fr: 'Limites & suite', en: 'Limits & next' }, s9d: { fr: 'Ce que JanusAI ne fait pas (encore).', en: 'What JanusAI does not do (yet).' }, s9c: { fr: 'Transparence', en: 'Transparency' },
+  s10t: { fr: 'Documentation', en: 'Documentation' }, s10d: { fr: 'Installation, mémo, fonctions, journal, expériences.', en: 'Setup, cheat-sheet, features, journal, experiments.' }, s10c: { fr: '8 documents', en: '8 documents' },
+  perfT: { fr: 'Vitesse de génération', en: 'Generation speed' }, perfN: { fr: 'Valeurs relevées par l’auteur sur cette machine (docs/FEATURES.md, EXPERIMENTS.md, JOURNAL.md). Indicatives.', en: 'Figures measured by the author on this machine (docs/FEATURES.md, EXPERIMENTS.md, JOURNAL.md). Indicative.' },
+  lgFlow: { fr: 'Requêtes', en: 'Requests' }, lgModel: { fr: 'Modèles', en: 'Models' }, lgEdge: { fr: 'Accès distant', en: 'Remote access' }, lgTool: { fr: 'Outils & données', en: 'Tools & data' },
+  remoteT: { fr: 'Accès distant en 4 temps', en: 'Remote access in 4 steps' }, containersT: { fr: 'Conteneurs', en: 'Containers' },
+  specT: { fr: 'Fiche technique', en: 'Spec sheet' }, hwN: { fr: 'Fonctionne probablement sur toute config avec 2 GPU ≥ 8 Go. Retours bienvenus.', en: 'Should work on any config with 2 GPUs ≥ 8 GB. Feedback welcome.' },
+  fitT: { fr: 'Comment un 27B tient sur une carte de 8 Go', en: 'How a 27B fits on an 8 GB card' },
+  fitP: { fr: 'Ternary Bonsai quantifie les poids à 1,75 bit : le fichier passe d’environ 54 Go (FP16) à ~6 Go.', en: 'Ternary Bonsai quantizes weights to 1.75 bit: the file shrinks from about 54 GB (FP16) to ~6 GB.' },
+  fitN: { fr: 'Trait doré = 8 Go d’un GPU. Calcul théorique : 27 milliards de paramètres × bits ÷ 8. Le cache KV quantifié (q4_0/q8_0) + Flash Attention permettent ensuite 128K de contexte sur 2 × 8 Go.', en: 'Gold line = one 8 GB GPU. Theoretical: 27 billion parameters × bits ÷ 8. The quantized KV cache (q4_0/q8_0) plus Flash Attention then enable 128K context across 2 × 8 GB.' },
+  toolsN: { fr: 'Les définitions d’outils pèsent ~20 000 tokens : utilise un mode à 128K pour GitHub MCP.', en: 'Tool definitions weigh ~20,000 tokens: use a 128K mode for GitHub MCP.' },
+  reqT: { fr: 'Prérequis', en: 'Prerequisites' }, installT: { fr: 'Installation', en: 'Install' },
+  startN: { fr: 'Puis ouvre http://127.0.0.1:3000. Guide détaillé : docs/SETUP.md.', en: 'Then open http://127.0.0.1:3000. Full guide: docs/SETUP.md.' },
+  limT: { fr: 'Limites connues', en: 'Known limitations' }, nextT: { fr: 'À venir', en: 'Coming' },
+  docsN: { fr: 'Les documents sous docs/ sont rédigés en français.', en: 'The documents under docs/ are written in French.' },
+  foot: { fr: 'Les modèles et archives ZIM ont leurs propres licences.', en: 'Models and ZIM archives have their own licenses.' },
+  copy: { fr: 'Copier', en: 'Copy' }, copied: { fr: 'Copié', en: 'Copied' }
+};
+
+const KPIS = [
+  { n: '27B', s: '@128K', l: { fr: 'modèle · contexte', en: 'model · context' } },
+  { n: '2×', s: 'GTX 1070', l: { fr: '16 Go de VRAM au total', en: '16 GB VRAM total' } },
+  { n: '8', s: { fr: 'modes', en: 'modes' }, l: { fr: 'bascule en ~30 s', en: 'switch in ~30 s' } },
+  { n: '0', s: 'cloud', l: { fr: '~300 € de matériel d’occasion', en: '~€300 second-hand hardware' } }
+];
+
+const FEATURES = [
+  { c: 'var(--cyan)', k: 'RAG', h: { fr: 'RAG documentaire', en: 'Document RAG' }, p: { fr: 'Dépose tes PDF/TXT/MD, pose des questions, l’IA cite ses sources.', en: 'Upload PDFs/TXTs/MDs, ask questions, the AI cites its sources.' } },
+  { c: 'var(--gold)', k: 'ZIM', h: { fr: 'Bibliothèque hors-ligne', en: 'Offline library' }, p: { fr: 'Kiwix sert Wikipédia, Survivor Library, Stack Overflow… sans Internet.', en: 'Kiwix serves Wikipedia, Survivor Library, Stack Overflow… with no Internet.' } },
+  { c: 'var(--violet)', k: 'DEV', h: { fr: 'Dev assisté', en: 'Assisted dev' }, p: { fr: 'Ternary Bonsai 27B (1,75 bit/poids) pour générer, expliquer, refactoriser.', en: 'Ternary Bonsai 27B (1.75 bit/weight) to generate, explain, refactor.' } },
+  { c: 'var(--orange)', k: 'MoE', h: { fr: 'Dev expert', en: 'Expert dev' }, p: { fr: 'Qwen3.8-Coder 125B via Strata, avec décodage spéculatif (MTP).', en: 'Qwen3.8-Coder 125B through Strata, with speculative decoding (MTP).' } },
+  { c: 'var(--green)', k: 'VIS', h: { fr: 'Vision', en: 'Vision' }, p: { fr: 'MiniCPM-V 4.7 35B, contexte 256K, pour analyser des images.', en: 'MiniCPM-V 4.7 35B, 256K context, to analyze images.' } },
+  { c: 'var(--cyan)', k: 'MED', h: { fr: 'Assistant médical', en: 'Medical assistant' }, p: { fr: 'Ling-3.0 124B, variante « Santé ».', en: 'Ling-3.0 124B, “Santé” variant.' } },
+  { c: 'var(--violet)', k: 'CHAT', h: { fr: 'Chat généraliste', en: 'General chat' }, p: { fr: 'Qwen 3.5 9B pour les questions de tous les jours.', en: 'Qwen 3.5 9B for everyday questions.' } },
+  { c: 'var(--gold)', k: 'NET', h: { fr: 'Accès distant', en: 'Remote access' }, p: { fr: 'Tailscale + HTTPS auto : PC, Mac, iPhone, zéro port ouvert.', en: 'Tailscale + auto HTTPS: PC, Mac, iPhone, zero open ports.' } },
+  { c: 'var(--orange)', k: 'CTL', h: { fr: 'Panneau Janus-Control', en: 'Janus-Control panel' }, p: { fr: 'Change de mode d’un clic depuis le navigateur.', en: 'Switch modes in one click from the browser.' } }
+];
+
+const G0 = { fr: 'GPU 0', en: 'GPU 0' };
+const MODES = [
+  { id: 'rag', g0: [['Qwen 3.5 9B', 'chat · RAG', 'c']], g1: [['nomic-embed', 'embeddings', 'v']], ctx: 16, cl: '16K', ports: '8080 · 8081', use: { fr: 'RAG + Kiwix', en: 'RAG + Kiwix' } },
+  { id: 'dev-single', g0: [], g1: [['Bonsai 27B', 'PTQ1_0', 'c']], ctx: 16, cl: '16K', ports: '8083', use: { fr: 'Dev rapide', en: 'Fast dev' } },
+  { id: 'dev-split', g0: [['Bonsai ½', 'tensor-split', 'c']], g1: [['Bonsai ½', 'tensor-split', 'c']], split: 1, ctx: 16, cl: '16K', ports: '8083', use: { fr: 'Dev qualité max', en: 'Best-quality dev' }, note: { fr: 'Dans le dépôt actuel, dev-split et dev-long partagent le même bonsai-split.yml (131072).', en: 'In the current repo, dev-split and dev-long share the same bonsai-split.yml (131072).' } },
+  { id: 'dev-long', g0: [['Bonsai ½', 'tensor-split', 'c']], g1: [['Bonsai ½', 'tensor-split', 'c']], split: 1, ctx: 128, cl: '128K', ports: '8083', use: { fr: 'Dev très long contexte', en: 'Very long-context dev' } },
+  { id: 'dev-vision', g0: [], g1: [['MiniCPM-V 35B-A3B', 'MoE · mmproj · --n-cpu-moe', 'g']], ram: { fr: 'Experts MoE déportés en RAM', en: 'MoE experts offloaded to RAM' }, ctx: 256, cl: '256K', ports: '8090', use: { fr: 'Vision + vitesse', en: 'Vision + speed' } },
+  { id: 'dev-strata', g0: [['Qwen3.8-Coder 125B', 'Strata · MoE · MTP', 'o']], g1: [['Qwen3.8-Coder 125B', 'GPU=all', 'o']], split: 1, ram: { fr: 'Experts streamés depuis la RAM (KV cache q4_0)', en: 'Experts streamed from RAM (q4_0 KV cache)' }, ctx: 256, cl: '128K–256K', ports: '8092', use: { fr: 'Dev expert', en: 'Expert dev' } },
+  { id: 'dev-sante', g0: [], g1: [['Ling-3.0 124B', 'Santé · Q6_K', 'v']], ram: { fr: 'Poids majoritairement en RAM', en: 'Weights mostly in RAM' }, ctx: 16, cl: '16K', ports: '8095', use: { fr: 'Assistant médical', en: 'Medical assistant' } },
+  { id: 'mixed', g0: [['Qwen 3.5 9B', 'chat', 'c']], g1: [['Bonsai 27B', 'dev', 'c'], ['nomic-embed', 'embeddings · CPU', 'v']], ctx: 16, cl: '16K + 16K', ports: '8080 · 8081 · 8083', use: { fr: 'Les deux à la fois', en: 'Both at once' } }
+];
+
+const PERF = [
+  { l: 'Qwen 3.5 / 2.5', s: { fr: 'chat · RAG', en: 'chat · RAG' }, v: 30, vl: '30+', c1: '#19e3ff', c2: '#39ff9c' },
+  { l: 'MiniCPM-V 35B', s: { fr: 'vision · code', en: 'vision · code' }, v: 28, vl: '~28', c1: '#39ff9c', c2: '#19e3ff' },
+  { l: 'Strata · Qwen3.8 125B', s: { fr: 'dev expert', en: 'expert dev' }, v: 23.4, vl: '23,4', c1: '#ff7a3c', c2: '#ffc83d' },
+  { l: 'Bonsai 27B', s: { fr: 'dev · 128K', en: 'dev · 128K' }, v: 17, vl: '15–17', c1: '#b47bff', c2: '#19e3ff' },
+  { l: 'Colibri · 125B', s: { fr: 'testé, écarté', en: 'tested, dropped' }, v: 6.5, vl: '5–8', c1: '#50627c', c2: '#8aa0bd' }
+];
+const PERF_MAX = 32;
+
+const FIT = [
+  { l: 'FP16', s: '16 bit', v: 54, vl: '≈ 54 GB', c1: '#50627c', c2: '#8aa0bd' },
+  { l: 'Q4', s: '4 bit', v: 13.5, vl: '≈ 13,5 GB', c1: '#b47bff', c2: '#19e3ff' },
+  { l: 'Ternary Bonsai', s: '1,75 bit', v: 5.9, vl: '≈ 5,9 GB', c1: '#19e3ff', c2: '#39ff9c' }
+];
+
+const WHY = [
+  { c: 'var(--cyan)', k: 'BONSAI', h: { fr: 'Pourquoi Ternary Bonsai 27B ?', en: 'Why Ternary Bonsai 27B?' }, p: { fr: '27B quantifié à 1,75 bit/poids, ~6 Go de VRAM, 128K de contexte avec KV cache quantifié, basé sur Qwen3. Nécessite le fork PrismML de llama.cpp.', en: '27B quantized at 1.75 bit/weight, ~6 GB of VRAM, 128K context with quantized KV cache, Qwen3-based. Requires the PrismML fork of llama.cpp.' } },
+  { c: 'var(--violet)', k: '2 GPU', h: { fr: 'Pourquoi 2 GPU séparés ?', en: 'Why 2 separate GPUs?' }, p: { fr: 'CUDA_VISIBLE_DEVICES et --tensor-split donnent à chaque carte un rôle précis : LLM principal d’un côté, embeddings ou second moitié de Bonsai de l’autre.', en: 'CUDA_VISIBLE_DEVICES and --tensor-split give each card a precise role: main LLM on one side, embeddings or Bonsai’s second half on the other.' } },
+  { c: 'var(--orange)', k: 'STRATA', h: { fr: 'Pourquoi Strata plutôt que Colibri ?', en: 'Why Strata over Colibri?' }, p: { fr: 'Sur le 125B MoE : ~23 tok/s contre 5–8. Colibri vise des modèles > 300B avec très peu de RAM ; ici 128 Go suffisent.', en: 'On the 125B MoE: ~23 tok/s vs 5–8. Colibri targets models > 300B on very little RAM; here 128 GB is plenty.' } },
+  { c: 'var(--gold)', k: 'TAILSCALE', h: { fr: 'Pourquoi Tailscale ?', en: 'Why Tailscale?' }, p: { fr: 'Zéro port ouvert, HTTPS automatique via tailscale serve, accessible partout (4G, café, bureau), gratuit en usage personnel.', en: 'Zero open ports, automatic HTTPS via tailscale serve, reachable anywhere (4G, café, office), free for personal use.' } }
+];
+
+const REMOTE = [
+  { n: '01', s: { fr: 'Ton appareil rejoint le tailnet (PC, Mac, iPhone).', en: 'Your device joins the tailnet (PC, Mac, iPhone).' } },
+  { n: '02', s: { fr: 'Tunnel WireGuard chiffré, sans port ouvert sur la box.', en: 'Encrypted WireGuard tunnel, no open port on the router.' } },
+  { n: '03', s: { fr: 'tailscale serve publie Open WebUI en HTTPS (443).', en: 'tailscale serve publishes Open WebUI over HTTPS (443).' } },
+  { n: '04', s: { fr: 'Proxy vers localhost:3000, puis le modèle du mode actif.', en: 'Proxy to localhost:3000, then the active mode’s model.' } }
+];
+
+const CONTAINERS = [
+  ['open-webui', 'open-webui.yml', '3000', { fr: 'Interface unique (chat, RAG, tools)', en: 'Single interface (chat, RAG, tools)' }],
+  ['llama-server', 'llama-server.yml', '8080', { fr: 'Qwen (RAG, chat)', en: 'Qwen (RAG, chat)' }],
+  ['embeddings-server', 'embeddings.yml', '8081', { fr: 'nomic-embed-text', en: 'nomic-embed-text' }],
+  ['kiwix-serve', 'kiwix.yml', '8082', { fr: 'Bibliothèque ZIM', en: 'ZIM library' }],
+  ['bonsai-server', 'bonsai-single / split.yml', '8083', { fr: 'Ternary Bonsai 27B', en: 'Ternary Bonsai 27B' }],
+  ['minicpm-server', 'minicpm.yml', '8090', { fr: 'MiniCPM-V 4.7 (vision)', en: 'MiniCPM-V 4.7 (vision)' }],
+  ['strata-server', 'strata.yml', '8092', { fr: 'Qwen3.8-Coder 125B', en: 'Qwen3.8-Coder 125B' }],
+  ['sante-server', 'sante.yml', '8095', { fr: 'Ling-3.0 124B (santé)', en: 'Ling-3.0 124B (health)' }],
+  ['open-terminal', 'open-terminal.yml', '8000', { fr: 'Sandbox d’exécution de code', en: 'Code execution sandbox' }],
+  ['mcp-github', 'mcp-github.yml', '11002', { fr: 'Connecteur GitHub MCP', en: 'GitHub MCP connector' }],
+  ['janus-control', 'control.yml', 'host', { fr: 'Panneau de bascule web', en: 'Web mode-switch panel' }]
+];
+
+const GALLERY = [
+  { f: 'img/hw-1-case.jpg', c: { fr: 'ThinkStation P500, capot ouvert', en: 'ThinkStation P500, side open' } },
+  { f: 'img/hw-2-board.jpg', c: { fr: 'Carte mère · Xeon E5-1650 v3', en: 'Motherboard · Xeon E5-1650 v3' } },
+  { f: 'img/hw-3-ram.jpg', c: { fr: '128 Go de RAM ECC', en: '128 GB ECC RAM' } },
+  { f: 'img/hw-5-gpus.jpg', c: { fr: '2 × GeForce GTX 1070', en: '2 × GeForce GTX 1070' } },
+  { f: 'img/hw-6-gtx.jpg', c: { fr: 'Les deux cartes de près', en: 'The two cards up close' } },
+  { f: 'img/hw-4-bays.jpg', c: { fr: 'Baies SSD', en: 'SSD bays' } }
+];
+
+const SPEC = [
+  ['SERVER', { fr: 'Lenovo ThinkStation P500', en: 'Lenovo ThinkStation P500' }],
+  ['CPU', { fr: 'Xeon E5-1650 v3 · 6 cœurs / 12 threads', en: 'Xeon E5-1650 v3 · 6 cores / 12 threads' }],
+  ['RAM', '128 GB'],
+  ['GPU', '2 × GTX 1070 · 8 GB (16 GB)'],
+  ['SSD 1', { fr: '512 Go · OS + binaires', en: '512 GB · OS + binaries' }],
+  ['SSD 2', { fr: '512 Go · modèles + bases vectorielles', en: '512 GB · models + vector DBs' }],
+  ['SSD 3', { fr: '512 Go · ZIM + modèles lourds', en: '512 GB · ZIM + heavy models' }],
+  ['OS', 'Linux Mint 22.3 (Ubuntu 24.04)']
+];
+
+const TOOLS = [
+  { c: 'var(--orange)', k: ':8000', h: 'Open Terminal', p: { fr: 'Shell sandboxé (bash, Python, git, curl) : l’IA exécute et teste son propre code.', en: 'Sandboxed shell (bash, Python, git, curl): the AI runs and tests its own code.' } },
+  { c: 'var(--violet)', k: ':11002', h: 'GitHub MCP', p: { fr: 'Dépôts, branches, commits, PRs, issues — lus et écrits par le LLM.', en: 'Repos, branches, commits, PRs, issues — read and written by the LLM.' } },
+  { c: 'var(--gold)', k: ':8082', h: 'Kiwix', p: { fr: 'Bibliothèque ZIM (233 Go) interrogée par un tool Python depuis Open WebUI.', en: 'ZIM library (233 GB) queried by a Python tool from Open WebUI.' } }
+];
+
+const SCRIPTS = [
+  ['switch_mode.sh', { fr: 'Bascule entre les modes', en: 'Switch between modes' }],
+  ['reinit.sh', { fr: 'Vérifie conteneurs, VRAM, Tailscale après reboot', en: 'Checks containers, VRAM, Tailscale after reboot' }],
+  ['backup.sh', { fr: 'Sauvegarde locale quotidienne (cron 4h), 7 archives', en: 'Daily local backup (cron 4am), 7 archives' }],
+  ['sync-to-usb.sh', { fr: 'Sync des backups vers SSD externe', en: 'Sync backups to external SSD' }],
+  ['gc_report.py', { fr: 'Rapport quotidien des fichiers indexés (cron 3h)', en: 'Daily report of indexed files (cron 3am)' }],
+  ['setup/install-prereqs.sh', { fr: 'Prérequis système (CUDA, Docker…)', en: 'System prerequisites (CUDA, Docker…)' }],
+  ['setup/build-prismml.sh', { fr: 'Compile le fork PrismML (arch CUDA 61 par défaut)', en: 'Builds the PrismML fork (CUDA arch 61 by default)' }],
+  ['setup/download-models.sh', { fr: 'Télécharge les modèles GGUF', en: 'Downloads the GGUF models' }],
+  ['compose/setup_host.sh', { fr: 'Installation côté hôte (idempotent, demande confirmation)', en: 'Host-side setup (idempotent, asks for confirmation)' }]
+];
+
+const REQ = [
+  { fr: 'Linux (Debian / Ubuntu / Mint ou dérivé)', en: 'Linux (Debian / Ubuntu / Mint or derivative)' },
+  { fr: '2 GPU NVIDIA (ou 1 seul pour rag et dev-single)', en: '2 NVIDIA GPUs (or 1 for rag and dev-single only)' },
+  { fr: 'Docker + NVIDIA Container Toolkit', en: 'Docker + NVIDIA Container Toolkit' },
+  { fr: '~250 Go d’espace disque', en: '~250 GB free disk space' }
+];
+
+const INSTALL = [
+  { c: { fr: '1. Cloner le dépôt', en: '1. Clone the repo' }, x: 'git clone https://github.com/SSoween/JanusAI.git\ncd JanusAI' },
+  { c: { fr: '2. Adapter les variables', en: '2. Customize variables' }, x: 'cp examples/.env.example .env\nnano .env' },
+  { c: { fr: '3. Prérequis système', en: '3. System prerequisites' }, x: 'bash scripts/setup/install-prereqs.sh' },
+  { c: { fr: '4. Compiler le fork PrismML', en: '4. Build the PrismML fork' }, x: 'bash scripts/setup/build-prismml.sh' },
+  { c: { fr: '5. Télécharger les modèles', en: '5. Download models' }, x: 'bash scripts/setup/download-models.sh' },
+  { c: { fr: '6. Démarrer en mode RAG', en: '6. Start in RAG mode' }, x: '~/ai-server/scripts/switch_mode.sh rag' }
+];
+
+const LIMS = [
+  { fr: 'Pas de génération d’images (prévu : SDXL Turbo en mode dédié)', en: 'No image generation (planned: SDXL Turbo in a dedicated mode)' },
+  { fr: 'Pas d’OCR automatique (ocrmypdf en amont)', en: 'No automatic OCR (use ocrmypdf upstream)' },
+  { fr: 'Pas de Whisper (transcription audio)', en: 'No Whisper (audio transcription)' },
+  { fr: 'Pas de recherche web SearXNG — volontairement offline', en: 'No SearXNG web search — deliberately offline' }
+];
+const NEXT = [
+  { fr: 'Cas dev-sante dans switch_mode.sh', en: 'dev-sante case in switch_mode.sh' },
+  { fr: 'Migration complète vers Qwen 3.5', en: 'Full migration to Qwen 3.5' },
+  { fr: 'Traduction des docs en anglais', en: 'English translation of the docs' },
+  { fr: 'Retours sur d’autres configs : 2 × GTX 1080, RTX 3090, AMD ROCm ?', en: 'Feedback on other setups: 2 × GTX 1080, RTX 3090, AMD ROCm?' }
+];
+
+const DOCS = [
+  ['SETUP', { fr: 'Installation pas à pas', en: 'Step-by-step install' }, 'var(--cyan)'],
+  ['MEMO', { fr: 'Aide-mémoire opérationnel', en: 'Operational cheat-sheet' }, 'var(--violet)'],
+  ['FEATURES', { fr: 'Vue complète des 13 fonctions', en: 'Full overview of the 13 features' }, 'var(--gold)'],
+  ['TOOLS', { fr: 'Open Terminal et GitHub MCP', en: 'Open Terminal and GitHub MCP' }, 'var(--orange)'],
+  ['JOURNAL', { fr: 'Journal de bord & décisions', en: 'Build log & decisions' }, 'var(--green)'],
+  ['CONTEXT', { fr: 'Contexte complet pour nouveau chat', en: 'Full context for a new chat' }, 'var(--cyan)'],
+  ['EXPERIMENTS', { fr: 'Colibri vs Strata', en: 'Colibri vs Strata' }, 'var(--violet)'],
+  ['README', { fr: 'README FR / EN', en: 'README FR / EN' }, 'var(--gold)']
+];
+
+/* ---------- renderers ---------- */
+const el = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function card(c, k, h, p, extra = '') { return `<div class="card cut" style="--c1:${c}"><span class="ic">${esc(k)}</span><h4>${esc(t(h))}</h4><p>${esc(t(p))}</p>${extra}</div>`; }
+
+function bars(id, rows, max, mark) {
+  $(id).innerHTML = rows.map((r) => `<div class="brow"><div class="lab">${esc(r.l)}<small>${esc(t(r.s))}</small></div>
+    <div class="track"><div class="fill" style="width:${(r.v / max * 100).toFixed(1)}%;--b1:${r.c1};--b2:${r.c2}"></div>${mark ? `<div class="mark" style="left:${(mark.v / max * 100).toFixed(1)}%"></div>` : ''}</div>
+    <div class="val">${esc(lang === 'en' ? r.vl.replace(',', '.') : r.vl.replace(' GB', ' Go'))}</div></div>`).join('');
+}
+
+let cur = 'rag';
+function renderMode() {
+  const m = MODES.find((x) => x.id === cur);
+  const chips = (arr) => arr.length ? arr.map(([a, b, k]) => `<span class="m ${k === 'v' ? 'v' : k === 'o' ? 'o' : k === 'g' ? 'g' : ''}">${esc(a)}<small>${esc(b)}</small></span>`).join('') : `<span class="m">—<small>${lang === 'fr' ? 'libre' : 'idle'}</small></span>`;
+  const gp = (i, arr) => `<div class="gpu cut ${arr.length ? 'on' : 'idle'}"><div class="hd"><span>GPU ${i}</span><i>GTX 1070 · 8 GB</i></div>${chips(arr)}</div>`;
+  $('#mode').innerHTML = gp(0, m.g0) + gp(1, m.g1) +
+    (m.split ? `<div class="link">${lang === 'fr' ? 'modèle réparti sur les 2 cartes' : 'model split across both cards'}</div>` : '') +
+    (m.ram ? `<div class="link" style="color:var(--orange)">${esc(t(m.ram))} · 128 GB RAM</div>` : '');
+  $('#facts').innerHTML = [['PORT', m.ports], [lang === 'fr' ? 'CONTEXTE' : 'CONTEXT', m.cl], [lang === 'fr' ? 'USAGE' : 'USE', t(m.use)]]
+    .map(([a, b]) => `<div class="fact cut sm" style="--edge:#19e3ff44">${a}<b>${esc(b)}</b></div>`).join('') +
+    `<div class="fact cut sm gold" style="--edge:#ffc83d66"><span>CMD</span><b class="mono" style="font-size:13px">switch_mode.sh ${m.id}</b></div>`;
+  const pct = (c) => (Math.log2(c / 8) / 5 * 100);
+  $('#ruler').innerHTML = '<div class="rail"></div>' + [[16, '16K'], [64, '64K'], [128, '128K'], [256, '256K']].map(([c, l]) => `<div class="tick" style="left:${pct(c)}%"></div><div class="tl" style="left:${pct(c)}%">${l}</div>`).join('') + `<div class="pin" style="left:${pct(m.ctx)}%"></div>` + (m.id === 'mixed' ? `<div class="pin pin2" style="left:${pct(16) + 0.01}%;opacity:.0"></div>` : '');
+  $('#mnote').textContent = m.note ? t(m.note) : '';
+  $$('#tabs .btn').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === cur));
+}
+
+function archSvg() {
+  const C = { cy: '#19e3ff', vi: '#b47bff', go: '#ffc83d', or: '#ff7a3c', tx: '#e6f1ff', mu: '#8aa0bd' };
+  const ch = (x, y, w, h, c) => `${x + c},${y} ${x + w},${y} ${x + w},${y + h - c} ${x + w - c},${y + h} ${x},${y + h} ${x},${y + c}`;
+  const box = (x, y, w, h, col, title, sub, c = 10, fill = '#0a1424') => `<polygon points="${ch(x, y, w, h, c)}" fill="${fill}" stroke="${col}" stroke-width="1.4"/><text x="${x + w / 2}" y="${y + h / 2 + (sub ? -3 : 5)}" text-anchor="middle" fill="${C.tx}" font-size="14" font-weight="700">${title}</text>${sub ? `<text x="${x + w / 2}" y="${y + h / 2 + 13}" text-anchor="middle" fill="${C.mu}" font-size="11" font-family="ui-monospace,Consolas,monospace">${sub}</text>` : ''}`;
+  const ln = (pts, col, flow = true) => `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" ${flow ? 'class="flow"' : ''} opacity=".85"/>`;
+  let s = `<defs><pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#19e3ff" stroke-opacity=".07"/></pattern></defs><rect width="980" height="440" fill="url(#g)"/>`;
+  // ai-net band
+  s += `<polygon points="${ch(340, 14, 640, 410, 26)}" fill="none" stroke="${C.cy}" stroke-opacity=".35" stroke-dasharray="6 6"/><text x="360" y="36" fill="${C.cy}" font-size="11" font-family="ui-monospace,Consolas,monospace" letter-spacing="2">DOCKER · ai-net</text>`;
+  // clients
+  [['PC', 70], ['Mac', 130], ['iPhone', 190]].forEach(([n, y]) => { s += box(20, y, 110, 44, C.mu, n, '', 8); s += ln(`130,${y + 22} 168,${y + 22} 168,150 180,150`, C.go); });
+  // tailscale
+  s += box(180, 110, 130, 100, C.go, 'Tailscale', 'HTTPS · 0 ports', 14);
+  s += ln('310,160 360,160', C.go);
+  // webui
+  s += box(360, 90, 140, 140, C.cy, 'Open WebUI', ':3000', 16, '#0c1c30');
+  // models
+  const M = [['Qwen 3.5', ':8080'], ['nomic-embed', ':8081'], ['Bonsai 27B', ':8083'], ['MiniCPM-V', ':8090'], ['Strata 125B', ':8092'], ['Ling-3.0 Santé', ':8095']];
+  M.forEach(([n, p], i) => { const y = 56 + i * 46; s += `<polygon points="${ch(560, y, 170, 38, 8)}" fill="#0a1424" stroke="${C.vi}" stroke-width="1.4"/><text x="574" y="${y + 24}" fill="${C.tx}" font-size="13" font-weight="700">${n}</text>`; s += `<text x="716" y="${y + 24}" text-anchor="end" fill="${C.mu}" font-size="11" font-family="ui-monospace,Consolas,monospace">${p}</text>`; s += ln(`500,160 530,160 530,${y + 19} 560,${y + 19}`, C.cy); });
+  // gpus
+  s += box(810, 90, 150, 80, C.cy, 'GPU 0', 'GTX 1070 · 8 GB', 14, '#0c1c30');
+  s += box(810, 210, 150, 80, C.cy, 'GPU 1', 'GTX 1070 · 8 GB', 14, '#0c1c30');
+  [0, 1, 2, 3, 4, 5].forEach((i) => { const y = 75 + i * 46; const g = i === 0 ? 130 : i === 1 ? 250 : i === 2 || i === 3 ? 250 : i === 4 ? 150 : 250; s += ln(`730,${y} 770,${y} 770,${g} 810,${g}`, C.vi); });
+  s += `<text x="885" y="316" text-anchor="middle" fill="${C.mu}" font-size="11" font-family="ui-monospace,Consolas,monospace">+ 128 GB RAM</text>`;
+  // lower row
+  s += box(180, 330, 130, 54, C.go, 'Janus-Control', 'switch_mode.sh', 10);
+  s += ln('245,210 245,330', C.go);
+  s += box(360, 360, 140, 54, C.or, 'Open Terminal', ':8000', 10);
+  s += box(520, 360, 140, 54, C.or, 'GitHub MCP', ':11002', 10);
+  s += box(680, 360, 140, 54, C.or, 'Kiwix', ':8082 · ZIM', 10);
+  s += ln('430,230 430,360', C.or); s += ln('470,230 470,345 590,345 590,360', C.or); s += ln('490,230 490,335 750,335 750,360', C.or);
+  s += ln('310,357 340,357', C.go, false);
+  $('#arch').innerHTML = s;
+}
+
+function renderStatic() {
+  document.documentElement.lang = lang;
+  $$('[data-t]').forEach((n) => { const v = D[n.dataset.t]; if (v) n.textContent = t(v); });
+  $('#lang').textContent = lang === 'fr' ? 'EN' : 'FR';
+  $('#kpis').innerHTML = KPIS.map((k) => `<div class="kpi cut"><div class="n">${esc(k.n)} <small>${esc(t(k.s))}</small></div><div class="l">${esc(t(k.l))}</div></div>`).join('');
+  $('#features').innerHTML = FEATURES.map((f) => card(f.c, f.k, f.h, f.p)).join('');
+  $('#tabs').innerHTML = MODES.map((m) => `<button class="btn cut sm" role="tab" data-id="${m.id}" aria-pressed="${m.id === cur}">${m.id}</button>`).join('');
+  $$('#tabs .btn').forEach((b) => b.addEventListener('click', () => { cur = b.dataset.id; renderMode(); }));
+  renderMode();
+  bars('#perf', PERF, PERF_MAX);
+  $('#perf').insertAdjacentHTML('afterend', '');
+  bars('#fit', FIT, 60, { v: 8, l: lang === 'fr' ? 'GPU 8 Go' : 'GPU 8 GB' });
+  $('#why').innerHTML = WHY.map((w) => card(w.c, w.k, w.h, w.p)).join('');
+  $('#remote').innerHTML = REMOTE.map((r) => `<div class="stp cut"><b>${r.n}</b><span>${esc(t(r.s))}</span></div>`).join('');
+  $('#ctab').innerHTML = `<tr><th>${lang === 'fr' ? 'Conteneur' : 'Container'}</th><th>Compose</th><th>Port</th><th>${lang === 'fr' ? 'Rôle' : 'Role'}</th></tr>` + CONTAINERS.map((c) => `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${esc(t(c[3]))}</td></tr>`).join('');
+  $('#gal').innerHTML = GALLERY.map((g, i) => `<button type="button" class="${g.w ? 'wide' : ''}" data-i="${i}"><img loading="lazy" src="${g.f}" alt="${esc(t(g.c))}"><figcaption>${esc(t(g.c))}</figcaption></button>`).join('');
+  $$('#gal button').forEach((b) => b.addEventListener('click', () => openLb(+b.dataset.i)));
+  $('#spec').innerHTML = SPEC.map(([k, v]) => `<li><b>${k}</b><span>${esc(t(v))}</span></li>`).join('');
+  $('#tools').innerHTML = TOOLS.map((x) => card(x.c, x.k, x.h, x.p)).join('');
+  $('#scripts').innerHTML = `<tr><th>Script</th><th>${lang === 'fr' ? 'Rôle' : 'Role'}</th></tr>` + SCRIPTS.map((s) => `<tr><td>${s[0]}</td><td>${esc(t(s[1]))}</td></tr>`).join('');
+  $('#req').innerHTML = REQ.map((r) => `<li>${esc(t(r))}</li>`).join('');
+  $('#install6').innerHTML = INSTALL.map((i) => `<div class="note" style="margin:10px 0 4px;color:var(--mute)">${esc(t(i.c))}</div><pre class="cmd cut sm"><code>${esc(i.x)}</code><button class="btn cut sm cp" type="button" data-x="${esc(i.x)}">${esc(t(D.copy))}</button></pre>`).join('');
+  $$('#install6 .cp').forEach((b) => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.x); b.textContent = t(D.copied); setTimeout(() => (b.textContent = t(D.copy)), 1400); } catch (e) {} }));
+  $('#lims').innerHTML = LIMS.map((r) => `<li>${esc(t(r))}</li>`).join('');
+  $('#next').innerHTML = NEXT.map((r) => `<li>${esc(t(r))}</li>`).join('');
+  $('#docs').innerHTML = DOCS.map(([f, d, c]) => {
+    const url = f === 'README' ? `${REPO}#readme` : `${REPO}/blob/main/docs/${f}.md`;
+    return `<a class="card cut" style="--c1:${c};text-decoration:none;color:inherit" href="${url}" target="_blank" rel="noopener"><span class="ic">${f === 'README' ? 'README.md' : f + '.md'} ↗</span><h4>${esc(t(d))}</h4></a>`;
+  }).join('');
+}
+
+/* lightbox */
+const lb = $('#lb');
+function openLb(i) { const g = GALLERY[i]; $('#lbimg').src = g.f; $('#lbimg').alt = t(g.c); $('#lbcap').textContent = t(g.c); if (lb.showModal) lb.showModal(); else lb.setAttribute('open', ''); }
+$('#lbx').addEventListener('click', () => lb.close());
+lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+
+/* controls */
+$('#lang').addEventListener('click', () => { lang = lang === 'fr' ? 'en' : 'fr'; try { localStorage.setItem('janus-lang', lang); } catch (e) {} renderStatic(); });
+$('#openAll').addEventListener('click', () => $$('details.sec').forEach((d) => (d.open = true)));
+$('#closeAll').addEventListener('click', () => $$('details.sec').forEach((d) => (d.open = false)));
+function openFromHash() {
+  const id = location.hash.slice(1); const d = id && document.getElementById(id);
+  if (d && d.matches('details.sec')) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 30); }
+}
+$$('nav.menu a').forEach((a) => a.addEventListener('click', () => { const d = document.getElementById(a.getAttribute('href').slice(1)); if (d) d.open = true; }));
+addEventListener('hashchange', openFromHash);
+$$('a.btn[href^="#s-"]').forEach((a) => a.addEventListener('click', () => { const d = document.getElementById(a.getAttribute('href').slice(1)); if (d) d.open = true; }));
+
+/* PWA */
+let deferred;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; $('#install').hidden = false; });
+$('#install').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('#install').hidden = true; });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+archSvg();
+renderStatic();
+openFromHash();
+})();
+</script>
+</body>
+</html>

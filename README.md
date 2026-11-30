@@ -6,7 +6,7 @@
 [![CUDA](https://img.shields.io/badge/CUDA-12.0-green.svg)](https://developer.nvidia.com/cuda-toolkit)
 [![Docker](https://img.shields.io/badge/Docker-29.x-blue.svg)](https://www.docker.com/)
 
-**🇫🇷 [Lire en français](README.fr.md)**
+**🇫🇷 [Lire en français](README.fr.md)** · **🌐 [Visual site](https://ssoween.github.io/JanusAI/)**
 
 ---
 
@@ -178,6 +178,7 @@ JanusAI/
 ├── docs/              # Detailed documentation
 │   └── hardware/      # Build photos
 ├── examples/          # Config templates (.env.example)
+├── index.html, sw.js, manifest.webmanifest, img/, icons/   # GitHub Pages site (PWA)
 └── JanusAI-FONCTIONS.html   # Visual overview of the features
 ```
 
